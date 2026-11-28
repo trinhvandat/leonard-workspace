@@ -1,4 +1,5 @@
 import { s } from "velite";
+import { CONFIDENCES, MATURITIES, type Confidence, type Maturity } from "./maturity";
 
 /**
  * Frontmatter schema for a note — the single source of truth for what a
@@ -9,13 +10,15 @@ import { s } from "velite";
  * This module exports ONLY synchronous, context-free validators (no
  * `s.raw()` / `s.path()` / `s.mdx()` — those need Velite's file context), so
  * it can be imported into unit tests and exercised with `.safeParse` directly.
+ *
+ * The taxonomy enums (`MATURITIES` / `CONFIDENCES` and their types) live in the
+ * Velite-free `./maturity` module and are re-exported here so existing
+ * `@/content/schema` importers are unaffected; client code should prefer
+ * importing them from `./maturity` directly (see that file for why).
  */
 
-export const MATURITIES = ["seedling", "budding", "evergreen"] as const;
-export type Maturity = (typeof MATURITIES)[number];
-
-export const CONFIDENCES = ["low", "medium", "high"] as const;
-export type Confidence = (typeof CONFIDENCES)[number];
+export { CONFIDENCES, MATURITIES } from "./maturity";
+export type { Confidence, Maturity } from "./maturity";
 
 /** Validated frontmatter fields (before Velite adds body/path derivations). */
 export const noteFrontmatterSchema = s.object({
