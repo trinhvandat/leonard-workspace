@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { getAllNotes, getPublicNotes, topicCounts, type Note } from "@/content";
+import { getAllNotes, getPublicNotes, topicCounts } from "@/content";
 import { Container } from "@/system-design/layouts/Container";
-import { extractDek } from "@/system-design/molecules/NoteCard/dek";
-import type { NoteCardData } from "@/system-design/molecules/NoteCard";
+import { toCardData } from "@/system-design/molecules/NoteCard";
 import { PageHead } from "@/system-design/molecules/PageHead";
 import { NotesBrowser } from "@/system-design/organisms/NotesBrowser";
 
@@ -11,24 +10,6 @@ export const metadata: Metadata = {
   description:
     "Every public note in Leonard's Garden — filter by how ripe an idea is (seedling, budding, evergreen) or narrow to a topic.",
 };
-
-/**
- * Project a full `Note` to the lighter card-summary shipped to the client
- * island (docs/plans/notes-list.md D1): `dek` precomputed server-side, and
- * `raw`/`body` dropped so a note's compiled MDX never reaches the browser.
- */
-function toCardData(note: Note): NoteCardData {
-  return {
-    slug: note.slug,
-    title: note.title,
-    topics: note.topics,
-    maturity: note.maturity,
-    confidence: note.confidence,
-    tended: note.tended,
-    draft: note.draft,
-    dek: extractDek(note.raw),
-  };
-}
 
 /**
  * `/notes` — the whole garden. Server component: fetch + sort + project, then
