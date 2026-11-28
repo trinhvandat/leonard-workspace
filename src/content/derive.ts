@@ -1,3 +1,4 @@
+import { MATURITIES } from "./maturity";
 import type { Note } from "./schema";
 import { parseWikiLinks } from "./wiki-links";
 
@@ -39,6 +40,64 @@ export function computeTopicCounts(notes: readonly Note[]): TopicCount[] {
 
   return [...counts.entries()]
     .map(([topic, count]) => ({ topic, count }))
+    .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
+}
+
+/**
+ * Public notes carrying `tag`, sorted newest `tended` first (slug asc as a
+ * stable tiebreak). Callers pass public notes, so drafts are already excluded;
+ * an unknown tag yields `[]`. Powers `/topics/[tag]`.
+ */
+export function selectByTopic(notes: readonly Note[], tag: string): Note[] {
+  return notes
+    .filter((note) => note.topics.includes(tag))
+    .sort((a, b) => b.tended.localeCompare(a.tended) || a.slug.localeCompare(b.slug));
+}
+
+export interface TopicSummary {
+  topic: string;
+  count: number;
+  /** The topic's flagship note — the most-ripe one (see below). */
+  representative: Note;
+}
+
+/** Maturity rank by position in MATURITIES (seedling < budding < evergreen). */
+function maturityRank(note: Note): number {
+  return MATURITIES.indexOf(note.maturity);
+}
+
+/**
+ * One summary per topic across the given notes, in the same order as
+ * `computeTopicCounts` (count desc, topic asc). The `representative` is the
+ * topic's **most-ripe** note (highest maturity rank), tiebroken by newest
+ * `tended`, then `slug` asc — deterministic. Callers pass public notes, so
+ * drafts never contribute a topic or a representative. Powers `/topics`.
+ *
+ * (The prototype's `screenTopics()` labels this note "Most tended" but selects
+ * by maturity; docs/plans/topics.md D2 keeps the most-ripe selection and
+ * relabels the card copy to "Most ripe:".)
+ */
+export function computeTopicSummaries(notes: readonly Note[]): TopicSummary[] {
+  const byTopic = new Map<string, Note[]>();
+  for (const note of notes) {
+    for (const topic of note.topics) {
+      const bucket = byTopic.get(topic);
+      if (bucket) bucket.push(note);
+      else byTopic.set(topic, [note]);
+    }
+  }
+
+  return [...byTopic.entries()]
+    .map(([topic, topicNotes]) => ({
+      topic,
+      count: topicNotes.length,
+      representative: [...topicNotes].sort(
+        (a, b) =>
+          maturityRank(b) - maturityRank(a) ||
+          b.tended.localeCompare(a.tended) ||
+          a.slug.localeCompare(b.slug),
+      )[0],
+    }))
     .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
 }
 
