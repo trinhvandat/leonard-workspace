@@ -1,0 +1,12 @@
+/* Vertical card stack — the prototype's `.notes` on both topic screens
+   (docs/plans/topics.md D6). Shared by /topics and /topics/[tag]. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.backLink {
+  display: inline-flex;
+  margin-top: 18px;
+}

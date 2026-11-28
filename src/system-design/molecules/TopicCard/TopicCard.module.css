@@ -1,0 +1,57 @@
+/* Card shell shared in look (via tokens) with NoteCard — the prototype's
+   `.note`. Topic-bound content differs; only the shell matches. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 14px;
+  padding: 22px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.root:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elevation-md);
+  border-color: var(--border-strong);
+}
+
+.root:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* `#tag` label — the prototype's berry-inked topic chip in the card top row. */
+.tag {
+  color: var(--color-highlight-ink);
+}
+
+.count {
+  color: var(--text-muted);
+}
+
+.title {
+  color: var(--text-primary);
+}
+
+.preview {
+  color: var(--text-secondary);
+}
+
+.preview em {
+  color: var(--text-primary);
+  font-style: italic;
+}

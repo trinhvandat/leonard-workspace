@@ -4,13 +4,16 @@ import {
   buildBacklinkGraph,
   computeStats,
   computeTopicCounts,
+  computeTopicSummaries,
   findBySlug,
+  selectByTopic,
   selectFeatured,
   selectPublic,
   type Backlinks,
   type BacklinkGraph,
   type Stats,
   type TopicCount,
+  type TopicSummary,
 } from "./derive";
 
 /**
@@ -46,6 +49,16 @@ export function topicCounts(): TopicCount[] {
   return computeTopicCounts(getPublicNotes());
 }
 
+/** Public notes for one topic, newest-tended first — powers `/topics/[tag]`. */
+export function getNotesByTopic(tag: string): Note[] {
+  return selectByTopic(getPublicNotes(), tag);
+}
+
+/** One summary per topic (count + most-ripe note) — powers `/topics`. */
+export function topicSummaries(): TopicSummary[] {
+  return computeTopicSummaries(getPublicNotes());
+}
+
 /** The public backlink graph (drafts excluded). */
 export function backlinks(): BacklinkGraph {
   return buildBacklinkGraph(getPublicNotes());
@@ -61,5 +74,5 @@ export function stats(): Stats {
   return computeStats(allNotes);
 }
 
-export type { Note, Backlinks, BacklinkGraph, Stats, TopicCount };
+export type { Note, Backlinks, BacklinkGraph, Stats, TopicCount, TopicSummary };
 export type { Maturity, Confidence } from "./schema";
