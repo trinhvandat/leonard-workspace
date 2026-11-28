@@ -35,7 +35,8 @@ Layers flow one way: `tokens → atoms → molecules → organisms → layouts �
 
 | Component | Purpose | Key props | Status |
 |---|---|---|---|
-| `NoteCard` | note preview — used on `/`, `/notes`, `/topics/[tag]` | `note: NoteCardData` (full `Note` structurally satisfies it) | built |
+| `NoteCard` | note preview — used on `/`, `/notes`, `/topics/[tag]`; `toCardData` projects `Note`→`NoteCardData` | `note: NoteCardData` (full `Note` structurally satisfies it) | built |
+| `TopicCard` | topic preview — `#tag` + count + most-ripe note, links to `/topics/[tag]` | `topic`, `count`, `representativeTitle` | built |
 | `SectionHeader` | section heading: title + rule + optional count | `title`, `count?` | built |
 | `TopicChipList` | green-soft `#tag` pills → `/topics/[tag]` | `topics` | built |
 | `MetaRow` | field-notes card / narrow meta bar | `note`, `layout?` | built |
@@ -66,7 +67,7 @@ Layers flow one way: `tokens → atoms → molecules → organisms → layouts �
 | `NotePageHead` | note page head: crumb + maturity + `h1` | `/notes/[slug]` | built |
 | `NoteReadingColumn` | ~680px reading column (renders MDX) | `/notes/[slug]` | built |
 | `NoteMetaRail` | rail: MetaRow + TOC + BacklinkList | `/notes/[slug]` | built |
-| `EmptyState` | no-results / empty list | `/notes`, `/topics/[tag]` | built |
+| `EmptyState` | no-results / empty list | `/notes` (`/topics/[tag]` 404s instead — never empty) | built |
 | `NotesBrowser` | **client** — owns `/notes` filter state + URL sync | `/notes` | built |
 | `ContactPanel` | `/about` contact block: heading + copy + contactrow (github link, email/cv `CopyButton`) on `CtaCard` | `/about` | built |
 
