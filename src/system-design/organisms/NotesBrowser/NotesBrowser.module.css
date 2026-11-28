@@ -1,0 +1,16 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-block: 8px 48px;
+}
+
+.resultcount {
+  color: var(--text-muted);
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}

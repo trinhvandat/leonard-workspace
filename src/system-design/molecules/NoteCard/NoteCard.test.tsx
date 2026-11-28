@@ -35,7 +35,22 @@ describe("NoteCard", () => {
     expect(link).toHaveAttribute("href", "/notes/monolith-to-microservices");
   });
 
-  it("renders no draft badge or affordance for a draft note on the public surface", () => {
+  it("renders no draft badge or styling for a non-draft note", () => {
+    const note = makeNote({
+      slug: "a-public-note",
+      title: "A public note",
+      maturity: "seedling",
+      draft: false,
+      raw: "This note's opening paragraph.",
+    });
+
+    const { container } = render(<NoteCard note={note} />);
+
+    expect(screen.queryByText(/draft · hidden from public/i)).not.toBeInTheDocument();
+    expect(container.querySelector('[class*="draft" i]')).toBeNull();
+  });
+
+  it("renders the dashed draft treatment + badge when draft is true (docs/plans/notes-list.md D2 — reachable only via the dev-only author view, since every public surface excludes drafts upstream)", () => {
     const note = makeNote({
       slug: "still-in-the-compost-heap",
       title: "A note still in the compost heap",
@@ -44,12 +59,33 @@ describe("NoteCard", () => {
       raw: "This note's opening paragraph, unrelated to its publication status.",
     });
 
-    const { container } = render(<NoteCard note={note} />);
+    render(<NoteCard note={note} />);
 
-    // No "Draft" badge/label anywhere in the card...
-    expect(screen.queryByText(/^draft$/i)).not.toBeInTheDocument();
-    // ...and no draft-specific class/attribute hook either.
-    expect(container.querySelector('[class*="draft" i]')).toBeNull();
-    expect(container.querySelector("[data-draft]")).toBeNull();
+    expect(screen.getByText("draft · hidden from public")).toBeInTheDocument();
+  });
+
+  it("renders a precomputed dek without needing `raw` (the /notes list's card-summary projection, D1)", () => {
+    const note = makeNote({
+      slug: "projected-note",
+      title: "A projected note",
+      maturity: "budding",
+    });
+
+    render(
+      <NoteCard
+        note={{
+          slug: note.slug,
+          title: note.title,
+          topics: note.topics,
+          maturity: note.maturity,
+          confidence: note.confidence,
+          tended: note.tended,
+          draft: note.draft,
+          dek: "A precomputed dek.",
+        }}
+      />,
+    );
+
+    expect(screen.getByText("A precomputed dek.")).toBeInTheDocument();
   });
 });
