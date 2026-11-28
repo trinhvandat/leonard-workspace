@@ -1,0 +1,109 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+}
+
+.segButton {
+  border: none;
+  background: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.segButton:hover {
+  color: var(--text-primary);
+}
+
+.segButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.segButton.on {
+  background: var(--color-highlight-soft);
+  color: var(--color-highlight-ink);
+}
+
+.segButton.on.seedling {
+  background: var(--color-highlight-soft);
+  color: var(--maturity-seedling);
+}
+
+.segButton.on.budding {
+  background: var(--color-accent-soft);
+  color: var(--maturity-budding);
+}
+
+.segButton.on.evergreen {
+  background: var(--color-accent-soft);
+  color: var(--maturity-evergreen);
+}
+
+.topicfilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--color-attention);
+  color: var(--text-primary);
+}
+
+.chip:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.chipOn {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.count {
+  color: var(--text-muted);
+}
+
+.authortoggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-left: auto;
+}

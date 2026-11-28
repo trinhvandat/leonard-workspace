@@ -52,3 +52,16 @@
   color: var(--text-muted);
   margin-top: auto;
 }
+
+.draft {
+  border-style: dashed;
+  border-color: var(--color-attention);
+}
+
+.draftBadge {
+  color: var(--color-attention-ink);
+  background: var(--color-attention-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+  align-self: flex-start;
+}
