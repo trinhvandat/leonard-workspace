@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/system-design/organisms/SiteFooter";
 import { SiteHeader } from "@/system-design/organisms/SiteHeader";
+import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Leonard's Garden",
-  description:
-    "A digital garden where my engineering notes grow up — migration patterns, trade-offs, and code that survived production.",
+  // Absolute base so per-page canonical/OG/sitemap URLs resolve correctly.
+  metadataBase: new URL(siteUrl()),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    url: "/",
+  },
 };
 
 /**

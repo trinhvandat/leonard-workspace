@@ -19,6 +19,7 @@
     "verify": "npm run content && npm run design-lint && npm run lint && npm run typecheck && npm run test:coverage && npm run guard && npm run build"
   },
   "dependencies": {
+    "feed": "^6.0.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
