@@ -29,11 +29,16 @@ export default defineConfig({
     environment: "node",
     environmentMatchGlobs: [["src/system-design/**/*.test.tsx", "jsdom"]],
     setupFiles: ["./vitest.setup.ts"],
-    include: ["src/content/**/*.test.ts", "src/system-design/**/*.test.tsx"],
+    include: [
+      "src/content/**/*.test.ts",
+      "src/lib/**/*.test.ts",
+      "src/system-design/**/*.test.tsx",
+    ],
     coverage: {
       provider: "v8",
       include: [
         "src/content/**/*.ts",
+        "src/lib/**/*.ts",
         // Every built component layer is tested (REGISTRY built = tested,
         // enforced by structural-guard); measure them all so they stay covered,
         // not merely accompanied by a test file. (test files + barrel index.ts
@@ -47,6 +52,7 @@ export default defineConfig({
       ],
       exclude: [
         "src/content/**/*.test.ts",
+        "src/lib/**/*.test.ts",
         "src/content/index.ts",
         "src/content/fixtures.ts",
         "src/system-design/**/*.test.tsx",
