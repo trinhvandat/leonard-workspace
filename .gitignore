@@ -13,6 +13,9 @@ build/
 dist/
 *.tsbuildinfo
 
+# CI deploy artifact (assembled from .next/standalone on the runner)
+release/
+
 # Content layer generated output
 .velite/
 .content-collections/
