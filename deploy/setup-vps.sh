@@ -16,8 +16,14 @@ DEPLOY_USER="${DEPLOY_USER:-$USER}"
 DEPLOY_PATH="${DEPLOY_PATH:-/var/www/garden}"
 NODE_MAJOR="${NODE_MAJOR:-22}"
 
+# Resolve the deploy user's real home from the passwd database — root's home is
+# /root, not /home/root, so never assume /home/<user>. PM2's boot unit needs the
+# correct home or it won't resurrect the process after a reboot.
+DEPLOY_HOME="$(getent passwd "$DEPLOY_USER" | cut -d: -f6)"
+DEPLOY_HOME="${DEPLOY_HOME:-/home/$DEPLOY_USER}"
+
 echo "==> Bootstrapping VPS for Leonard's Garden"
-echo "    user=$DEPLOY_USER  path=$DEPLOY_PATH  node=$NODE_MAJOR"
+echo "    user=$DEPLOY_USER  home=$DEPLOY_HOME  path=$DEPLOY_PATH  node=$NODE_MAJOR"
 
 # ---- System packages -------------------------------------------------------
 echo "==> Installing base packages (nginx, rsync, ufw, certbot)"
@@ -59,7 +65,7 @@ sudo chown -R "$DEPLOY_USER":"$DEPLOY_USER" "$DEPLOY_PATH"
 # ---- PM2 startup on boot ---------------------------------------------------
 echo "==> Enabling PM2 on boot"
 sudo env PATH="$PATH:/usr/bin" pm2 startup systemd -u "$DEPLOY_USER" \
-  --hp "/home/$DEPLOY_USER" || true
+  --hp "$DEPLOY_HOME" || true
 
 cat <<'NEXT'
 
