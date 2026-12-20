@@ -44,7 +44,7 @@ Khu vực có login (JWT) + **Spring Boot + PostgreSQL** để khoe thế mạnh
 | Framework | **Next.js (App Router) + TypeScript** | Chuẩn portfolio, SEO tốt (SSG/metadata), dễ mở rộng sang app có auth ở GĐ2 |
 | Nội dung | **MDX + content layer** (Velite hoặc Content Collections) | Note = file `.mdx` + frontmatter; build-time đọc thành dữ liệu type-safe, tự sinh list/topic/backlink |
 | Styling | **CSS tokens lấy từ mockup** | Giữ nguyên thẩm mỹ đã chốt; dark mode có sẵn |
-| Deploy | **Vercel** (free tier) | Luôn online, miễn phí, gắn domain riêng sau |
+| Deploy | **Docker trên VPS**, sau Caddy edge dùng chung (repo `vps-infra`) — *đổi từ Vercel, 2026-12-20* | Luôn online, garden là một service trong nhiều service; GĐ2 (Spring Boot + PostgreSQL) gắn thêm container cùng edge. Xem `deploy/README.md` |
 
 ### Hệ thống thiết kế (chốt từ mockup "Leonard's Garden")
 - **Màu:** paper ấm làm nền; accent `--green` (#1f9e6b), `--coral` (#f0603f), `--berry` (#7c5cf0); đầy đủ biến dark mode.

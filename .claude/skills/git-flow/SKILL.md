@@ -5,7 +5,7 @@ description: Git workflow for Leonard's Garden — trunk-based development, bran
 
 # Git flow — trunk-based
 
-`main` is the trunk and is **always releasable**: every merge to `main` deploys to Vercel. Work on short-lived branches, keep them small, merge often. Avoid long-running feature branches — they drift from trunk and make the deploy risky.
+`main` is the trunk and is **always releasable**: every merge to `main` deploys to the VPS (Docker image → GHCR → `docker compose up` behind Caddy). Work on short-lived branches, keep them small, merge often. Avoid long-running feature branches — they drift from trunk and make the deploy risky.
 
 ## Branches
 
@@ -62,4 +62,4 @@ chore: configure Velite content layer
 
 ## Releasing
 
-Merge to `main` → Vercel builds and deploys. There is no separate release branch in Phase 1; trunk *is* the release line. If a deploy breaks, revert the merge commit on `main` to roll back, then fix forward.
+Merge to `main` → the `Deploy` workflow builds the image, pushes it to GHCR and rolls it out on the VPS. There is no separate release branch in Phase 1; trunk *is* the release line. If a deploy breaks, roll back fast with `Actions → Deploy → Run workflow` and `tag = sha-<previous commit>`, or revert the merge commit on `main`, then fix forward. Runbook: `deploy/README.md`.

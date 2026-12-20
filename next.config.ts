@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // Self-hosting on a VPS: emit a self-contained server bundle at
-  // `.next/standalone` (minimal server.js + traced node_modules). CI builds
-  // this once and ships it, so the VPS runs `node server.js` under PM2 with
+  // `.next/standalone` (minimal server.js + traced node_modules). The
+  // Dockerfile's runtime stage carries only this bundle, so the image needs
   // no `npm ci` of its own. This changes packaging only, not rendering — the
   // site stays statically generated (PRD §2–3). See deploy/README.md.
   output: "standalone",

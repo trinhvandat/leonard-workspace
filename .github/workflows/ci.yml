@@ -1,6 +1,6 @@
 # Tháp ngược — the keystone. Every deterministic check (tầng Static) runs here
 # on each PR and push to main, so the "main is always releasable, every merge
-# deploys to Vercel" invariant is enforced, not just hoped for. A red check
+# deploys" invariant is enforced, not just hoped for. A red check
 # blocks the merge.
 name: CI
 
