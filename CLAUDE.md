@@ -8,7 +8,7 @@ Source of truth for scope: `docs/PRD.md`. Source of truth for UI: the prototype 
 - **Next.js (App Router) + TypeScript** — SSG, metadata-driven SEO.
 - **MDX + content layer** (Velite or Content Collections — decide in planning).
 - **CSS tokens** taken from the mockup; dark mode built in.
-- **Deploy:** Vercel.
+- **Deploy:** Docker image (GHCR) on a VPS, behind a shared Caddy edge (repo `vps-infra`). See `deploy/README.md`.
 - **No** auth / backend / database / comments / server search in Phase 1. Leave room for Phase 2 (auth + Spring Boot + PostgreSQL) — do not design anything that blocks adding routes/APIs later.
 
 ## Core principles
@@ -42,7 +42,7 @@ Keep authoring and review in separate passes; never self-approve in the same con
 
 ## Git
 
-Trunk-based: `main` is always releasable and every merge deploys to Vercel. Short-lived branches named `<type>/<short-desc>`, Conventional Commits (`<type>(scope): description`), squash-merge PRs via `.github/pull_request_template.md`. Full rules in the `git-flow` skill. No AI attribution lines in commits or PRs.
+Trunk-based: `main` is always releasable and every merge deploys to the VPS. Short-lived branches named `<type>/<short-desc>`, Conventional Commits (`<type>(scope): description`), squash-merge PRs via `.github/pull_request_template.md`. Full rules in the `git-flow` skill. No AI attribution lines in commits or PRs.
 
 ## Routes (Phase 1)
 

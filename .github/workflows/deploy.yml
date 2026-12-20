@@ -1,19 +1,28 @@
-# Deploy to VPS — build-in-CI, ship-artifact.
+# Deploy to VPS — build an image in CI, run it behind the shared Caddy edge.
 #
-# On every push to main (after CI's verify gate is green), build the Next.js
-# standalone bundle here, assemble a self-contained release directory, rsync it
-# to the VPS over SSH, then reload the PM2-managed process. The VPS never runs
-# npm — it only runs `node server.js`. See deploy/README.md for the runbook.
+# On every push to main: verify (same gate as ci.yml) → build the Docker image
+# and push it to GHCR as sha-<7> + latest → SSH to the VPS, `docker compose
+# pull && up -d`, wait for the container to be healthy, smoke-test it through
+# Caddy. The VPS never builds anything; it only pulls images.
+#
+# Rollback: Actions → Deploy → Run workflow with `tag` = sha-<commit>. That
+# skips verify/build and redeploys an image that already exists in GHCR.
+#
+# Requires the edge stack (repo trinhvandat/vps-infra) to be up on the VPS —
+# it owns the `edge` network this service joins. See deploy/README.md.
 name: Deploy
 
 on:
   push:
     branches: [main]
-  # Manual re-deploy of the current main (e.g. to roll forward a fix).
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag to deploy instead of building (rollback), e.g. sha-1a2b3c4. Empty = build main."
+        required: false
+        default: ""
 
-# One deploy at a time; never cancel an in-flight deploy (a half-shipped
-# release directory is worse than waiting).
+# One deploy at a time; never cancel an in-flight deploy.
 concurrency:
   group: deploy-production
   cancel-in-progress: false
@@ -21,11 +30,14 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  IMAGE: ghcr.io/trinhvandat/leonard-garden
+
 jobs:
-  deploy:
-    name: build · ship · reload
+  verify:
+    name: verify
+    if: ${{ !inputs.tag }}
     runs-on: ubuntu-latest
-    environment: production
     steps:
       - uses: actions/checkout@v4
 
@@ -37,62 +49,140 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Reuses the project's definition-of-done gate (same as ci.yml) so a
-      # deploy can never ship a build that would fail review.
+      # The project's definition-of-done gate (same as ci.yml): a deploy can
+      # never ship a build that would fail review.
       - name: Verify (content · design-lint · lint · types · tests · guard · build)
         run: npm run verify
 
-      # Assemble the self-contained release. `output: "standalone"` emits
-      # .next/standalone with server.js + traced node_modules, but it does NOT
-      # include the static assets or public/, so we copy those in alongside.
-      - name: Assemble release directory
+  image:
+    name: build · push image
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The public origin is baked into sitemap/RSS/OpenGraph at build time.
+      # Refuse to ship an image whose absolute URLs would point at localhost.
+      - name: Require SITE_URL
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          set -euo pipefail
-          rm -rf release
-          mkdir -p release
-          cp -r .next/standalone/. release/
-          mkdir -p release/.next
-          cp -r .next/static release/.next/static
-          cp -r public release/public
-          cp deploy/ecosystem.config.cjs release/ecosystem.config.cjs
+          if [ -z "$SITE_URL" ]; then
+            echo "::error::Actions variable SITE_URL is not set (e.g. http://<vps-ip> or https://<domain>)."
+            exit 1
+          fi
+
+      - id: tag
+        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL }}
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
+            ${{ env.IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: deploy · health check
+    needs: image
+    # Runs after a fresh build, or alone when a rollback tag was given.
+    if: ${{ always() && (needs.image.result == 'success' || (inputs.tag && needs.image.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          BUILT_TAG: ${{ needs.image.outputs.tag }}
+        run: |
+          TAG="${INPUT_TAG:-$BUILT_TAG}"
+          # The tag is interpolated into a remote shell — accept only known shapes.
+          if ! [[ "$TAG" =~ ^(sha-[0-9a-f]{7}|latest)$ ]]; then
+            echo "::error::Invalid image tag '$TAG' (expected sha-<7 hex> or latest)."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/deploy_key
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p "${SSH_PORT:-22}" -H "$SSH_HOST" >> ~/.ssh/known_hosts
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
 
-      # rsync into a fresh timestamped release, flip the `current` symlink, then
-      # reload PM2. --delete keeps the release dir an exact mirror of CI output.
-      - name: Ship release to VPS
-        run: |
-          set -euo pipefail
-          STAMP="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
-          BASE="${DEPLOY_PATH%/}"
-          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" \
-            "mkdir -p '$BASE/releases/$STAMP'"
-          rsync -az --delete \
-            -e "ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-22}" \
-            release/ "$SSH_USER@$SSH_HOST:$BASE/releases/$STAMP/"
-          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" bash -s -- "$BASE" "$STAMP" <<'REMOTE'
-          set -euo pipefail
-          BASE="$1"; STAMP="$2"
-          ln -sfn "$BASE/releases/$STAMP" "$BASE/current"
-          cd "$BASE/current"
-          # Start on first deploy, reload (zero-downtime) thereafter.
-          pm2 reload ecosystem.config.cjs --update-env \
-            || pm2 start ecosystem.config.cjs
-          pm2 save
-          # Keep the last 5 releases, prune older ones.
-          ls -1dt "$BASE"/releases/*/ | tail -n +6 | xargs -r rm -rf
-          REMOTE
+      - name: Ship compose file and roll out
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          BASE="${DEPLOY_PATH%/}"
+          SSH=(ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST")
+          "${SSH[@]}" "mkdir -p '$BASE'"
+          scp -i ~/.ssh/deploy_key -P "${SSH_PORT:-22}" deploy/compose.yml "$SSH_USER@$SSH_HOST:$BASE/compose.yml"
+          "${SSH[@]}" bash -s -- "$BASE" "$TAG" <<'REMOTE'
+          set -euo pipefail
+          BASE="$1"; TAG="$2"
+
+          if ! docker network inspect edge >/dev/null 2>&1; then
+            echo "::error::Docker network 'edge' is missing — bring up vps-infra first (bash bootstrap.sh)."
+            exit 1
+          fi
+
+          cd "$BASE"
+          printf 'IMAGE_TAG=%s\n' "$TAG" > .env
+          docker compose pull
+          docker compose up -d --remove-orphans
+
+          # Wait for the image's HEALTHCHECK to pass (up to ~2 min).
+          status=starting
+          for _ in $(seq 1 40); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' garden)"
+            [ "$status" = healthy ] && break
+            sleep 3
+          done
+          if [ "$status" != healthy ]; then
+            echo "::error::garden is '$status' after rollout"
+            docker logs --tail 50 garden
+            exit 1
+          fi
+
+          # Smoke test the real path: from Caddy, over the edge network.
+          docker exec caddy wget -qO- http://garden:3000/ >/dev/null
+          echo "garden $TAG is healthy and reachable from caddy"
+
+          # Keep a week of unused images on disk for offline rollback.
+          docker image prune -af --filter "until=168h" >/dev/null
+          REMOTE

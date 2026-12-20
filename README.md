@@ -6,7 +6,7 @@ no backend in Phase 1.
 
 - **What & why:** see [`docs/PRD.md`](docs/PRD.md) (scope, goals, two-phase strategy).
 - **Stack:** Next.js (App Router) + TypeScript, statically generated · MDX notes via
-  [Velite](https://velite.js.org) · CSS token design system · deployed on Vercel.
+  [Velite](https://velite.js.org) · CSS token design system · Docker on a VPS behind a Caddy edge.
 
 ## Quick start
 
@@ -47,7 +47,9 @@ docs/               PRD, plans, and the developer guide.
 
 ## Deploy
 
-Push to `main` → Vercel builds and deploys (trunk is the release line). `npm run build` must be
+Push to `main` → the `Deploy` workflow builds a Docker image, pushes it to GHCR and rolls it out
+on the VPS behind the shared Caddy edge (trunk is the release line). Runbook and rollback:
+[`deploy/README.md`](deploy/README.md). `npm run build` must be
 green first. Branch/commit/PR conventions live in the `git-flow` skill.
 
 ## Learn more
