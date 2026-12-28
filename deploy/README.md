@@ -1,100 +1,108 @@
-# Deploy — Leonard's Garden on a VPS
+# Deploy — Leonard's Garden on a VPS (Docker + Caddy edge)
 
-Build-in-CI, ship-artifact. GitHub Actions builds the Next.js **standalone**
-bundle, ships it to the VPS over SSH, and reloads a PM2-managed process. The
-VPS never runs `npm` — it only runs `node server.js` behind Nginx.
+The garden is **one service among several** on the VPS. A shared **Caddy** edge
+(repo [`trinhvandat/vps-infra`](https://github.com/trinhvandat/vps-infra)) owns
+`:80/:443` and routes by hostname to containers on the Docker network `edge`.
+This repo only owns the garden's image and its compose file.
 
 ```
-push → main   CI verify + build .next/standalone   rsync → VPS   pm2 reload   Nginx :443
-   │                      │                             │            │            │
-   └──── GitHub Actions (.github/workflows/deploy.yml) ─┴────────────┘       public gateway
+push → main
+   │
+   ▼  GitHub Actions (.github/workflows/deploy.yml)
+ verify ──► build image ──► push ghcr.io/trinhvandat/leonard-garden:{sha-<7>,latest}
+                                   │
+                                   ▼  SSH
+ VPS  $DEPLOY_PATH/compose.yml + .env (IMAGE_TAG)
+      docker compose pull && up -d ──► wait healthy ──► smoke test from caddy
+
+Internet :80/:443 ──► caddy (vps-infra) ──edge──► garden:3000
 ```
 
-## What runs on the server
+| Piece | Where | Role |
+|---|---|---|
+| `Dockerfile` | repo root | Multi-stage: `npm ci` → `npm run build` → `node:22-alpine` runtime with the Next standalone server, uid 1001, `HEALTHCHECK` |
+| `deploy/compose.yml` | copied to `$DEPLOY_PATH` | Runs the image as container `garden` on `edge`. **No published ports**, read-only rootfs, log rotation |
+| `vps-infra` | `/srv/infra` on the VPS | Caddy + the `edge` network. Must be up before the garden deploys |
 
-| Component | Role |
-|-----------|------|
-| **Nginx** `:80/:443` | Public gateway. TLS termination, HTTP→HTTPS, gzip, caches `/_next/static`, proxies to `127.0.0.1:3000`. |
-| **Node** `:3000` | `server.js` from the standalone bundle. Bound to loopback only. |
-| **PM2** | Keeps Node alive, zero-downtime reload on deploy, restart on crash/reboot. |
-
-Releases live under `DEPLOY_PATH/releases/<stamp>/`; `DEPLOY_PATH/current` is a
-symlink to the live one. The workflow keeps the last 5 and prunes older ones.
+The VPS never builds: it needs only Docker + the compose plugin.
 
 ## One-time setup
 
-### 1. Bootstrap the server
-
-Copy `setup-vps.sh` to the VPS and run it (installs Node 22, PM2, Nginx, opens
-`ufw` for 22/80/443, prepares the deploy dir):
+### 1. Edge (vps-infra)
 
 ```bash
-DEPLOY_PATH=/var/www/garden bash setup-vps.sh
+git clone https://github.com/trinhvandat/vps-infra.git /srv/infra
+cd /srv/infra && cp .env.example .env   # ACME_EMAIL, GARDEN_DOMAIN=:80 until a domain exists
+bash bootstrap.sh
+curl -I http://<vps-ip>/                # 502 = Caddy up, garden not yet deployed (expected)
 ```
 
-### 2. CI deploy SSH key
+### 2. GitHub secrets and variables
 
-On your machine, create a dedicated key for CI (no passphrase):
+`Settings → Secrets and variables → Actions`:
 
-```bash
-ssh-keygen -t ed25519 -C "github-actions-garden" -f garden_deploy
-```
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `SSH_HOST` | VPS IP or hostname |
+| Secret | `SSH_USER` | a user allowed to run `docker` |
+| Secret | `SSH_KEY` | private half of the CI deploy key (its `.pub` in that user's `authorized_keys`) |
+| Secret | `DEPLOY_PATH` | directory for `compose.yml` + `.env`, e.g. `/srv/garden` |
+| Secret | `SSH_PORT` | *(optional)* if not `22` |
+| **Variable** | `SITE_URL` | public origin — `http://<vps-ip>` now, `https://<domain>` later |
 
-- Append `garden_deploy.pub` to `~/.ssh/authorized_keys` on the VPS (for the deploy user).
-- Keep `garden_deploy` (the private half) for the next step. Do **not** commit it.
+`SITE_URL` is baked into the image at build time (sitemap, RSS, OpenGraph use
+absolute URLs). The image job **fails if it is empty**.
 
-### 3. GitHub repository secrets
+### 3. First deploy
 
-`Settings → Secrets and variables → Actions → New repository secret`:
+Push to `main` (or `Actions → Deploy → Run workflow`). The first push creates
+the GHCR package as **private**; the VPS pulls anonymously, so make it public
+once: `github.com/trinhvandat?tab=packages → leonard-garden → Package settings
+→ Change visibility → Public`, then re-run the workflow.
 
-| Secret | Value |
-|--------|-------|
-| `SSH_HOST` | VPS IP or hostname |
-| `SSH_USER` | deploy user (e.g. the one that owns `DEPLOY_PATH`) |
-| `SSH_KEY` | contents of the **private** key `garden_deploy` |
-| `DEPLOY_PATH` | e.g. `/var/www/garden` |
-| `SSH_PORT` | *(optional)* SSH port if not `22` |
+## Moving to a real domain
 
-### 4. DNS + Nginx + TLS
-
-1. Point the domain's **A record** at the VPS IP.
-2. Install the site config:
-   ```bash
-   sudo cp deploy/nginx/garden.conf /etc/nginx/sites-available/garden
-   sudo sed -i 's/garden.example.com/YOUR_DOMAIN/g' /etc/nginx/sites-available/garden
-   sudo ln -sfn /etc/nginx/sites-available/garden /etc/nginx/sites-enabled/garden
-   sudo nginx -t && sudo systemctl reload nginx
-   ```
-3. Issue the TLS certificate (adds the `ssl_certificate*` lines + auto-renew):
-   ```bash
-   sudo certbot --nginx -d YOUR_DOMAIN
-   ```
-
-### 5. First deploy
-
-Push to `main` (or `Actions → Deploy → Run workflow`). Watch the run; confirm
-the domain serves the new build over HTTPS.
+1. DNS: point the domain's **A record** at the VPS.
+2. Edge: `GARDEN_DOMAIN=garden.example.com` in `/srv/infra/.env` → `docker compose up -d`.
+   Caddy issues the certificate and redirects HTTP → HTTPS.
+3. Garden: set the `SITE_URL` variable to `https://garden.example.com` and re-run
+   **Deploy** — a new domain needs a **rebuild**, not a restart.
 
 ## Rollback
 
-Fast path — repoint `current` at the previous release and reload:
+- **Fast:** `Actions → Deploy → Run workflow`, `tag = sha-<previous commit>`. Skips
+  verify/build and redeploys an image already in GHCR.
+- **On the VPS:**
+  ```bash
+  cd "$DEPLOY_PATH"
+  sed -i 's/^IMAGE_TAG=.*/IMAGE_TAG=sha-xxxxxxx/' .env && docker compose up -d
+  ```
+- **Fix-forward:** revert the merge commit on `main` (per the `git-flow` skill).
+
+## Operate
 
 ```bash
-cd /var/www/garden
-ln -sfn "$(ls -1dt releases/*/ | sed -n 2p)" current
-pm2 reload current/ecosystem.config.cjs
+docker ps                                   # caddy Up, garden (healthy)
+docker logs -f garden                       # app logs (rotated: 3 × 10 MB)
+docker network inspect edge                 # caddy + garden attached
+cat "$DEPLOY_PATH/.env"                     # which tag is live
 ```
 
-Or revert the merge commit on `main` and let the workflow redeploy (fix-forward,
-matching the `git-flow` rollback policy).
+An unknown `/notes/<slug>` returns 404 but logs `Failed to update prerender
+cache` — Next tries to cache the on-demand 404 and the rootfs is read-only.
+Harmless, and it keeps junk URLs from growing the disk.
 
-## Local sanity check
+## Local check
 
-The standalone server can be smoke-tested locally before trusting CI:
+Same image CI builds, behind the real edge (assumes `vps-infra` is cloned next to
+this repo, i.e. at `../vps-infra`):
 
 ```bash
-npm run build
-HOSTNAME=127.0.0.1 PORT=3000 node .next/standalone/server.js
-# then: curl -I http://127.0.0.1:3000
-# (static assets need .next/static + public copied next to server.js, as CI does)
+docker build --build-arg NEXT_PUBLIC_SITE_URL=http://localhost -t ghcr.io/trinhvandat/leonard-garden:local .
+(cd ../vps-infra && cp .env.example .env && docker compose up -d)   # creates `edge`
+IMAGE_TAG=local docker compose -f deploy/compose.yml up -d
+curl -I http://localhost/                                          # 200, Via: 1.1 Caddy
 ```
+
+Clean up with `docker compose -f deploy/compose.yml down` and, in `vps-infra`,
+`docker compose down` (never `-v` on a real server — that deletes certificates).

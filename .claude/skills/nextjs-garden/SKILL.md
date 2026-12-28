@@ -5,7 +5,7 @@ description: Project conventions for Leonard's Garden — Next.js App Router str
 
 # Next.js garden — app conventions
 
-Next.js **App Router** + TypeScript, static-generated, deployed to Vercel. No backend, auth, or database in Phase 1.
+Next.js **App Router** + TypeScript, static-generated, `output: "standalone"`, shipped as a Docker image to a VPS behind Caddy (see `deploy/README.md`). No backend, auth, or database in Phase 1.
 
 ## Routes (PRD §5)
 

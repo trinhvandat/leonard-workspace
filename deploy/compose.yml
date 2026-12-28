@@ -1,0 +1,39 @@
+# The garden service on the VPS. One of several services behind the shared
+# Caddy edge (repo: trinhvandat/vps-infra), which routes to it by container
+# name over the external `edge` network.
+#
+# CI copies this file to $DEPLOY_PATH and writes IMAGE_TAG into $DEPLOY_PATH/.env
+# on every deploy. See deploy/README.md.
+name: garden
+
+services:
+  garden:
+    image: ghcr.io/trinhvandat/leonard-garden:${IMAGE_TAG:-latest}
+    # Fixed name = the hostname Caddy proxies to (garden:3000).
+    container_name: garden
+    restart: unless-stopped
+    # No published ports on purpose — only Caddy is reachable from the host.
+    networks:
+      - edge
+    # Statically generated site: nothing is written at runtime except /tmp.
+    # An unknown /notes/<slug> still 404s correctly but logs "Failed to update
+    # prerender cache" — Next tries to cache the on-demand 404. Read-only is
+    # kept on purpose: junk slugs can't grow the container's disk.
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  edge:
+    external: true
