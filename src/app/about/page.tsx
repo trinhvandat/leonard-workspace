@@ -11,7 +11,7 @@ import { ContactPanel } from "@/system-design/organisms/ContactPanel";
 import styles from "./about.module.css";
 
 export const metadata: Metadata = {
-  title: "About — Leonard",
+  title: "About",
   description: aboutData.profile.pitch,
 };
 
