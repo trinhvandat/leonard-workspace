@@ -7,6 +7,15 @@ import type { MDXComponents } from "mdx/types";
 import { getNoteBySlug } from "@/content";
 import { resolveWikiLink } from "@/content/resolve-wiki-link";
 import { Link } from "@/system-design/atoms/Link";
+import {
+  ArchBox,
+  ArchGroup,
+  ArchNode,
+  ArchitectureDiagram,
+} from "@/system-design/molecules/ArchitectureDiagram";
+import { CompareStacks } from "@/system-design/molecules/CompareStacks";
+import { Figure } from "@/system-design/molecules/Figure";
+import { FlowDiagram } from "@/system-design/molecules/FlowDiagram";
 import styles from "./prose.module.css";
 
 interface WikiLinkProps {
@@ -52,4 +61,12 @@ export const mdxComponents: MDXComponents = {
   WikiLink,
   a: MdxAnchor,
   blockquote: MdxBlockquote,
+  // Diagrams a note can use by name in its MDX body (no imports in notes).
+  Figure,
+  FlowDiagram,
+  CompareStacks,
+  ArchitectureDiagram,
+  ArchNode,
+  ArchBox,
+  ArchGroup,
 };

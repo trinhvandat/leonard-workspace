@@ -1,0 +1,248 @@
+/*
+ * FlowDiagram — CSS-only animation, no client JS.
+ *
+ * One registered number, --flow-t, runs 0 → 1 on the track and inherits down.
+ * Every moving part derives from it:
+ *   - the dot's position = min(t·n, n−1) / (n−1) along the line (the last
+ *     1/n of the cycle is a rest on the final step);
+ *   - each node glows by its distance from the dot, |t·n − i|.
+ * Browsers without @property just see a static diagram. Reduced motion turns
+ * the whole thing off (see the end of the file and globals.css).
+ */
+
+@property --flow-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes flow-tick {
+  from {
+    --flow-t: 0;
+  }
+  to {
+    --flow-t: 1;
+  }
+}
+
+@keyframes flow-march {
+  to {
+    background-position-x: 12px;
+  }
+}
+
+.stage {
+  --gap: 18px;
+  --node-min: 64px;
+  position: relative;
+  min-width: calc(var(--n) * var(--node-min) + (var(--n) - 1) * var(--gap));
+  padding: 6px 4px;
+}
+
+.zoned {
+  --gap: 24px;
+  /* Shared with .zones so the zone boxes line up with the track's columns. */
+  --stage-inset: 12px;
+  padding: 36px var(--stage-inset) 14px;
+}
+
+/* ---- zones: a second grid with the same columns, painted behind ---- */
+
+.zones {
+  position: absolute;
+  inset: 0;
+  padding: 0 var(--stage-inset);
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+
+.zone {
+  grid-row: 1;
+  position: relative;
+  margin: 0 -7px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-card) 55%, transparent);
+}
+
+.zoneLabel {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-family: var(--type-family-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+/* ---- the track: an ordered list laid out as a row ---- */
+
+.track {
+  /* Centre of the first column, measured from the track's edge. */
+  --edge: calc((100% - (var(--n) - 1) * var(--gap)) / (2 * var(--n)));
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+
+/* The connecting line, centre of the first node to centre of the last. */
+.track::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--edge);
+  right: var(--edge);
+  height: 2px;
+  transform: translateY(-1px);
+  background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 12px);
+}
+
+.moving {
+  animation: flow-tick calc(var(--n) * 1.15s) linear infinite;
+}
+
+.moving::before {
+  animation: flow-march 0.8s linear infinite;
+}
+
+/* The travelling dot: between the line and the nodes, so it shows in the gaps. */
+.moving::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(
+    var(--edge) + (100% - 2 * var(--edge)) * min(var(--flow-t) * var(--n), var(--n) - 1) /
+      (var(--n) - 1)
+  );
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--color-accent);
+  box-shadow:
+    0 0 0 4px var(--color-accent-soft),
+    0 0 16px var(--color-accent);
+}
+
+/* ---- nodes ---- */
+
+/* `.track` raises specificity above `.prose li`. */
+.track .node {
+  margin: 0;
+}
+
+.node {
+  --pulse: var(--tone);
+  --pulse-soft: var(--tone-soft);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 68px;
+  padding: 12px 8px 11px;
+  text-align: center;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--tone);
+  border-radius: 12px;
+  box-shadow: var(--elevation-sm);
+}
+
+.node[data-tone="neutral"] {
+  --pulse: var(--color-accent);
+  --pulse-soft: var(--color-accent-soft);
+}
+
+/* Arrowhead on the line, just before every node but the first. */
+.node + .node::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--gap) / 2 - 3px);
+  border-block: 5px solid transparent;
+  border-left: 7px solid var(--border-strong);
+  transform: translateY(-50%);
+}
+
+.muted {
+  border-style: dashed;
+  background: var(--surface-raised);
+  box-shadow: none;
+}
+
+.muted .label,
+.muted .sub {
+  color: var(--text-muted);
+}
+
+.label {
+  font-family: var(--type-family-display);
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.sub {
+  font-family: var(--type-family-mono);
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Glow: 1 when the dot is on this node, fading to 0 a node away. */
+.moving .node {
+  --d: calc(var(--flow-t) * var(--n) - var(--i));
+  --glow: clamp(0, 1 - 1.4 * max(var(--d), -1 * var(--d)), 1);
+  transform: translateY(calc(-3px * var(--glow)));
+}
+
+.moving .node::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid var(--pulse);
+  box-shadow:
+    0 0 0 4px var(--pulse-soft),
+    0 10px 24px -12px var(--pulse);
+  opacity: var(--glow);
+  pointer-events: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving,
+  .moving::before {
+    animation: none;
+  }
+
+  .moving::after,
+  .moving .node::after {
+    display: none;
+  }
+
+  .moving .node {
+    transform: none;
+  }
+}

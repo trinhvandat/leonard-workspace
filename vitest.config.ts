@@ -33,6 +33,7 @@ export default defineConfig({
       "src/content/**/*.test.ts",
       "src/lib/**/*.test.ts",
       "src/system-design/**/*.test.tsx",
+      "src/system-design/**/*.test.ts",
     ],
     coverage: {
       provider: "v8",
@@ -56,6 +57,7 @@ export default defineConfig({
         "src/content/index.ts",
         "src/content/fixtures.ts",
         "src/system-design/**/*.test.tsx",
+        "src/system-design/**/*.test.ts",
         "src/system-design/**/index.ts",
       ],
       reporter: ["text", "json-summary"],

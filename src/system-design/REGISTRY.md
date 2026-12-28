@@ -50,6 +50,10 @@ Layers flow one way: `tokens → atoms → molecules → organisms → layouts �
 | `SkillList` | row of non-link skill chips (`.sk`) | `skills` | built |
 | `JobEntry` | one CV entry (Experience / How I work) | `role`, `company?`, `period?`, `detail` | built |
 | `CopyButton` | **client** — copy-to-clipboard pill with transient "copied" state | `value`, `label`, `icon?` | built |
+| `Figure` | in-note diagram card: dot-grid shell + mono label + `<figcaption>`; owns the diagram `data-tone` → `--tone` map | `title?`, `caption?`, `children` | built |
+| `FlowDiagram` | left-to-right steps (pipeline, request path) as an `<ol>`, optional dashed zones, CSS-only travelling-dot animation | `steps: FlowStep[]`, `title?`, `caption?`, `animate?` | built |
+| `ArchitectureDiagram` | nested-box architecture map (`ArchBox` boundaries, `ArchNode` components, `ArchGroup` fan-out) as nested `<ol>`s; CSS-only request-path glow, stacks vertically in narrow containers | `title?`, `caption?`, `animate?`, children: `ArchNode`/`ArchBox`/`ArchGroup` (`idle?` keeps an item off the path) | built |
+| `CompareStacks` | side-by-side layer stacks ("what runs where", before/after); scroll-driven rise-in | `columns: StackColumn[]`, `title?`, `caption?` | built |
 | `CtaCard` | shared `.cta` card shell (center/start align) — consumed by `FreelanceCTA` + `ContactPanel` | `align?`, `children` | built |
 
 ## Organisms (`organisms/`)
@@ -83,5 +87,5 @@ Layers flow one way: `tokens → atoms → molecules → organisms → layouts �
 | Item | Purpose | Status |
 |---|---|---|
 | `MDXContent` | server-only render of a note's compiled MDX body | built |
-| `mdxComponents` | map MDX → atoms; `WikiLink`, `a`, `blockquote`→callout | built |
+| `mdxComponents` | map MDX → atoms; `WikiLink`, `a`, `blockquote`→callout; diagrams `Figure`/`FlowDiagram`/`CompareStacks`/`ArchitectureDiagram` (+ `ArchNode`/`ArchBox`/`ArchGroup`) by name | built |
 | `prose.module.css` | `.prose` typography + `.wl` + `.callout` + Shiki dark-mode | built |

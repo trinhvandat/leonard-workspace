@@ -1,0 +1,102 @@
+---
+title: 'How this garden ships: one push, one image, one Caddy'
+slug: how-the-garden-ships
+maturity: seedling
+topics: []
+planted: '2026-12-28'
+tended: '2026-12-28'
+confidence: low
+draft: false
+---
+
+I don't deploy this site by hand. I merge a pull request, and a few minutes later the new
+version is live. This note is the map of how that works: where a visitor's request goes, and
+how a new version gets there.
+
+## The big picture
+
+<ArchitectureDiagram
+  title="the big picture"
+  caption="Follow the arrows: that is the path of one request. Everything inside the VPS box runs as a container."
+>
+  <ArchNode label="browser" sub="a visitor" />
+  <ArchNode label="Cloudflare" sub="DNS · HTTPS" tone="attention" />
+  <ArchBox label="VPS">
+    <ArchNode label="Caddy" sub="routes by hostname" tone="highlight" />
+    <ArchGroup>
+      <ArchNode label="leonard-garden" sub="this site" tone="accent" />
+      <ArchNode label="next service" sub="room for more" idle />
+    </ArchGroup>
+  </ArchBox>
+</ArchitectureDiagram>
+
+Four pieces, each with one job:
+
+- **Cloudflare** is the first stop. It answers DNS for the domain, handles HTTPS, and keeps
+  the server itself out of the line of fire.
+- **The VPS** is one small server. It doesn't build or install anything for the site; it
+  only runs containers.
+- **Caddy** is the front door inside the VPS. It looks at which hostname a request is for and
+  passes it to the right service.
+- **leonard-garden** is this site: pages that were built ahead of time, served by a small
+  Node server.
+
+## Why a front door
+
+I could have pointed the domain straight at the site. Putting Caddy in front costs one more
+container and buys a lot of room. The VPS can host several services side by side. Each one
+gets its own hostname, and none of them is reachable from outside except through Caddy.
+
+Adding a new service, say a backend API later on, means one more box inside the VPS and one
+more line in Caddy's config. Nothing about the garden has to change.
+
+## How a new version arrives
+
+The server never builds anything. All the heavy work happens on GitHub, and the VPS only
+receives a finished, tested package: a Docker image.
+
+<FlowDiagram
+  title="merge → live"
+  caption="If any step fails, everything after it stops and the current version keeps serving."
+  steps={[
+    { label: 'check', sub: 'tests · build', zone: 'GitHub' },
+    { label: 'package', sub: 'Docker image', zone: 'GitHub' },
+    { label: 'store', sub: 'image registry', zone: 'registry' },
+    { label: 'pull & start', zone: 'VPS' },
+    { label: 'healthy?', tone: 'highlight', zone: 'VPS' },
+    { label: 'live', tone: 'accent', zone: 'VPS' },
+  ]}
+/>
+
+- **check** runs exactly the same checks as a pull request: content, types, tests and a full
+  build. A deploy can't ship anything a review would have rejected.
+- **package** turns the built site into an image: the site, its runtime, and the command
+  that starts it, sealed in one file.
+- **store** keeps every image, each labelled with the commit it came from.
+- **pull & start** happens on the VPS: download the new image, start it next to Caddy.
+- **healthy?** waits until the new container says it's ready, then checks it through Caddy,
+  the same way a visitor would reach it.
+
+## What keeps it safe
+
+- **Nothing is built on the server.** Anything that can break in a build breaks on GitHub,
+  where it's logged and nothing is live yet.
+- **A new version has to prove it's healthy** before the deploy counts as done.
+- **Going back is cheap.** Every past image is still in the registry, so undoing a bad
+  release means starting the previous image again. No rebuild.
+- **The site container is locked down.** It runs as a normal user, can't write to its own
+  files, and is only reachable through Caddy.
+
+## The one thing that caught me out
+
+> The sitemap, RSS feed and social preview cards all contain the site's full address, and
+> they're generated when the site is built. So the address has to be known when the image is
+> built, not when it starts. Changing the domain means building a new image. The pipeline
+> refuses to build at all if the address is missing.
+
+## What I'd tell myself at the start
+
+- **Let the server run things, not build them.**
+- **Put a front door in early.** A second service is then a small change, not a migration.
+- **Find everything that gets baked in at build time**, and make the pipeline fail loudly when
+  it's missing.
