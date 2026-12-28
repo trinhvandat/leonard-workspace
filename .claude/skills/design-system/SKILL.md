@@ -30,6 +30,8 @@ prototype artifact  →  tokens  →  atoms  →  molecules / organisms  →  pa
 
 **Never hardcode.** Components consume **semantic tokens** (`var(--color-accent)`, `var(--maturity-evergreen)`), never raw hex (`#1f9e6b`) or literal font names. Raw values live only in the token files.
 
+*One exception:* assets rendered **outside the page** — favicons (`src/app/icon.svg`, `favicon.ico`, `apple-icon.png`) and future OG images — cannot read CSS variables, so they carry raw values. Each must mirror existing tokens (the brand mark uses `--green` on `--paper`) and say which in a comment; when those tokens change, regenerate the assets.
+
 **New or updated prototype design.** When a new artifact arrives or the prototype changes, do NOT hand-patch scattered files. Follow the reconciliation flow: fetch the artifact (read it as an artifact — never web-fetch a `claude.ai` link), diff against current tokens + components, classify each change (token value → new/changed component → layout → page composition), then apply **top-down along the chain above** and update this skill's token tables to match. Most UI updates are a single token-value change that the whole site inherits — reach for that before touching components.
 
 ## Color tokens
