@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Garden mark: the header's sprout logo on a brand tile. Favicons render
+       outside the page, so they can't read CSS tokens. These values mirror
+       the green (#1f9e6b) and paper (#fdf9f2) tokens in system-design/tokens.
+       Leaves are solid (not 14% tinted like the header) so they survive 16px.
+       Note: XML comments must not contain a double hyphen. -->
+  <rect width="32" height="32" rx="8" fill="#1f9e6b"/>
+  <g fill="#fdf9f2" stroke="#fdf9f2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 26V14" fill="none" stroke-width="3"/>
+    <path d="M16 16.5C16 11.6 12.4 9.2 7.5 9.2c0 4.9 3.6 7.3 8.5 7.3Z" stroke-width="1.6"/>
+    <path d="M16 15.3c0-4.3 3.6-7.3 8.5-7.3 0 4.3-3.6 7.3-8.5 7.3Z" stroke-width="1.6"/>
+  </g>
+</svg>
