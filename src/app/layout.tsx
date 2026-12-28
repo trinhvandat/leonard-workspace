@@ -8,7 +8,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   // Absolute base so per-page canonical/OG/sitemap URLs resolve correctly.
   metadataBase: new URL(siteUrl()),
-  title: SITE_NAME,
+  // Pages set a short title; the template appends the brand so a narrow tab
+  // still shows which page it is ("Notes · Leonard's Garden"). Home uses the
+  // default. Favicons come from the file convention (icon.svg, apple-icon.png).
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   openGraph: {
     type: "website",

@@ -33,7 +33,7 @@ export async function generateMetadata({
   if (count === 0) return {};
 
   return {
-    title: `#${tag} — Leonard`,
+    title: `#${tag}`,
     description: `${count} note${count !== 1 ? "s" : ""} in Leonard's Garden growing under #${tag}.`,
   };
 }

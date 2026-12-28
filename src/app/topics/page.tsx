@@ -6,7 +6,7 @@ import { TopicCard } from "@/system-design/molecules/TopicCard";
 import styles from "./topics.module.css";
 
 export const metadata: Metadata = {
-  title: "Topics — Leonard",
+  title: "Topics",
   description:
     "Browse Leonard's Garden by topic — follow a thread as deep as it goes, from seedling to evergreen.",
 };

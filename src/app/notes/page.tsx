@@ -6,7 +6,7 @@ import { PageHead } from "@/system-design/molecules/PageHead";
 import { NotesBrowser } from "@/system-design/organisms/NotesBrowser";
 
 export const metadata: Metadata = {
-  title: "Notes — Leonard",
+  title: "Notes",
   description:
     "Every public note in Leonard's Garden — filter by how ripe an idea is (seedling, budding, evergreen) or narrow to a topic.",
 };
