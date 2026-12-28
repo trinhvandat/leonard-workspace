@@ -1,0 +1,110 @@
+/*
+ * CompareStacks — columns of stacked layers. The rise-in uses a scroll-driven
+ * animation (`animation-timeline: view()`) behind @supports, so browsers
+ * without it, and reduced-motion users, get the finished stack.
+ */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  background: color-mix(in srgb, var(--surface-card) 70%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-family: var(--type-family-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+/* `.column` raises specificity above `.prose ul` / `.prose li`. */
+.column .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column .layer {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--tone-soft);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--tone);
+  border-radius: 9px;
+}
+
+.column .layer[data-tone="neutral"] {
+  background: var(--surface-card);
+}
+
+.column .muted {
+  border-style: dashed;
+  border-left-style: dashed;
+  background: transparent;
+}
+
+.muted .label {
+  color: var(--text-muted);
+}
+
+.label {
+  font-family: var(--type-family-display);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.sub {
+  font-family: var(--type-family-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.note {
+  margin: 12px 0 0;
+  font-family: var(--type-family-body);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@keyframes stack-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .layer {
+      /* Bottom layer first: --i counts up from the base of the stack. */
+      animation: stack-rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(10% + var(--i) * 6%) entry calc(55% + var(--i) * 6%);
+    }
+  }
+}

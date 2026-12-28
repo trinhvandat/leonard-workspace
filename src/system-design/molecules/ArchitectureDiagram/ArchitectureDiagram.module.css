@@ -1,0 +1,278 @@
+/*
+ * ArchitectureDiagram — nested boxes, CSS-only animation, no client JS.
+ *
+ * Same engine as FlowDiagram: one registered number, --arch-t, runs 0 → 1 on
+ * the root and inherits down. Each item on the request path carries its
+ * position --i; its glow is 1 when t·n reaches i and fades a step either
+ * side. Arrows sit on the item they point at and borrow its glow, so a link
+ * lights up as the request crosses it.
+ *
+ * Wide: items flow left → right. Narrow (container query): top → bottom.
+ */
+
+@property --arch-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes arch-tick {
+  from {
+    --arch-t: 0;
+  }
+  to {
+    --arch-t: 1;
+  }
+}
+
+.root {
+  --gap: 26px;
+  --branch: 20px;
+  --link: var(--border-strong);
+  container: arch / inline-size;
+  padding: 4px 2px;
+}
+
+.moving {
+  animation: arch-tick calc(var(--n) * 1.2s) linear infinite;
+}
+
+/* ---- layout ---- */
+
+.row,
+.stack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: var(--branch);
+}
+
+/* `.row`/`.stack` raise specificity above `.prose li`. */
+.row > .item,
+.stack > .item {
+  position: relative;
+  margin: 0;
+  color: inherit;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.row > .box {
+  flex: calc(var(--span) * 1.3) 1 0;
+}
+
+.row > .group {
+  flex: 1.25 1 0;
+}
+
+/* ---- glow ---- */
+
+.item {
+  --glow: 0;
+}
+
+.moving .stepped {
+  --d: calc(var(--arch-t) * var(--n) - var(--i));
+  --glow: clamp(0, 1 - 1.4 * max(var(--d), -1 * var(--d)), 1);
+}
+
+/* ---- arrows ---- */
+
+/* An arrow before every item in a row but the first, pointing at it. */
+.row > .item + .item::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--gap));
+  width: var(--gap);
+  height: 10px;
+  transform: translateY(-50%);
+  background: color-mix(in srgb, var(--color-accent) calc(var(--glow) * 100%), var(--link));
+  clip-path: polygon(
+    0 4px,
+    calc(100% - 8px) 4px,
+    calc(100% - 8px) 0,
+    100% 50%,
+    calc(100% - 8px) 100%,
+    calc(100% - 8px) 6px,
+    0 6px
+  );
+}
+
+/* Fan-out: a vertical spine on the stack's left, and a tick into each member. */
+.stack > .item::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--branch));
+  width: 2px;
+  top: -6px;
+  bottom: -6px;
+  background: var(--link);
+}
+
+.stack > .item:first-child::before {
+  top: 50%;
+}
+
+.stack > .item:last-child::before {
+  bottom: 50%;
+}
+
+.stack > .item:only-child::before {
+  display: none;
+}
+
+.stack > .item::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--branch));
+  width: var(--branch);
+  height: 10px;
+  transform: translateY(-50%);
+  background: color-mix(in srgb, var(--color-accent) calc(var(--glow) * 100%), var(--link));
+  clip-path: polygon(
+    0 4px,
+    calc(100% - 7px) 4px,
+    calc(100% - 7px) 0,
+    100% 50%,
+    calc(100% - 7px) 100%,
+    calc(100% - 7px) 6px,
+    0 6px
+  );
+}
+
+/* ---- node card ---- */
+
+.card {
+  --pulse: var(--tone);
+  --pulse-soft: var(--tone-soft);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 64px;
+  padding: 11px 8px 10px;
+  text-align: center;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--tone);
+  border-radius: 12px;
+  box-shadow: var(--elevation-sm);
+  transform: translateY(calc(-3px * var(--glow)));
+}
+
+.card[data-tone="neutral"] {
+  --pulse: var(--color-accent);
+  --pulse-soft: var(--color-accent-soft);
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid var(--pulse);
+  box-shadow:
+    0 0 0 4px var(--pulse-soft),
+    0 10px 24px -12px var(--pulse);
+  opacity: var(--glow);
+  pointer-events: none;
+}
+
+.label {
+  font-family: var(--type-family-display);
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.2;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  font-family: var(--type-family-mono);
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---- boundary box ---- */
+
+.frame {
+  position: relative;
+  padding: 34px 14px 14px;
+  background: color-mix(in srgb, var(--surface-card) 55%, transparent);
+  border: 1.5px solid
+    color-mix(in srgb, var(--color-accent) calc(var(--glow) * 100%), var(--border-strong));
+  border-radius: 16px;
+  box-shadow: 0 0 0 calc(4px * var(--glow)) var(--color-accent-soft);
+}
+
+.boxLabel {
+  position: absolute;
+  top: 11px;
+  left: 14px;
+  font-family: var(--type-family-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+/* ---- narrow: top → bottom ---- */
+
+@container arch (max-width: 480px) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .row > .item,
+  .row > .box,
+  .row > .group {
+    flex: none;
+  }
+
+  .row > .item + .item::before {
+    top: calc(-1 * var(--gap));
+    left: 50%;
+    width: 10px;
+    height: var(--gap);
+    transform: translateX(-50%);
+    clip-path: polygon(
+      4px 0,
+      6px 0,
+      6px calc(100% - 8px),
+      100% calc(100% - 8px),
+      50% 100%,
+      0 calc(100% - 8px),
+      4px calc(100% - 8px)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving {
+    animation: none;
+  }
+
+  .moving .stepped {
+    --glow: 0;
+  }
+}

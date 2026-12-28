@@ -1,0 +1,54 @@
+.root {
+  margin: 6px 0 26px;
+  padding: 18px 18px 16px;
+  background: var(--surface-dot-grid);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--elevation-sm);
+}
+
+.label {
+  margin: 0 0 14px;
+  font-family: var(--type-family-mono);
+  font-size: var(--type-size-meta);
+  line-height: var(--type-leading-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.body {
+  /* Wide diagrams scroll inside the card, never the page. */
+  overflow-x: auto;
+}
+
+.caption {
+  margin: 14px 0 0;
+  font-family: var(--type-family-body);
+  font-size: 15px;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* Diagram tones — every diagram inside a Figure marks a node with
+   `data-tone` and reads the colour back as `--tone` / `--tone-soft`. */
+.root [data-tone] {
+  --tone: var(--border-strong);
+  --tone-soft: var(--surface-raised);
+}
+
+.root [data-tone="accent"] {
+  --tone: var(--color-accent);
+  --tone-soft: var(--color-accent-soft);
+}
+
+.root [data-tone="attention"] {
+  --tone: var(--color-attention);
+  --tone-soft: var(--color-attention-soft);
+}
+
+.root [data-tone="highlight"] {
+  --tone: var(--color-highlight);
+  --tone-soft: var(--color-highlight-soft);
+}
