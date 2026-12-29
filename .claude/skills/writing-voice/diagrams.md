@@ -50,9 +50,9 @@ A `FlowDiagram` for a loop:
   caption="The check runs before every pass, so an empty list skips the body."
   animate={false}
   steps={[
-    { label: 'check', sub: 'i < length' },
+    { label: 'check', sub: 'i < length', tone: 'highlight' },
     { label: 'body', sub: 'add the price' },
-    { label: 'step', sub: 'i = i + 1', tone: 'highlight' },
+    { label: 'step', sub: 'i = i + 1' },
   ]}
 />
 ```

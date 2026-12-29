@@ -34,7 +34,7 @@ The lint cannot count these rules. The `prose-reviewer` agent checks them, so fo
 - **No more than 2 nouns stacked before a noun.** Unpack longer stacks with "of", "for" or "about".
 - **`because`, not `as`/`since`, for reasons.** "As" and "since" also mean time, so the reader has to guess.
 - **No humor, sarcasm, cultural references, or negative questions.** Jokes and cultural references do not translate, and a negative question makes the reader work out the answer backwards.
-- **Every technical term is defined at first use in each piece:** "An **object** (a value that holds data and methods)…". Acronyms are spelled out at first use per lesson.
+- **Every technical term is defined at first use in each piece:** "An **object** (a value that holds data and methods)…". Acronyms are spelled out at first use per lesson. Use the definition from `glossary.md` or the course file; see `glossary.md` for terms that a later lesson teaches.
 - **One term per concept, as listed in `glossary.md`.** Keep the same spelling and capitals every time. Use code format only for literal identifiers (`Object` the class vs. "object" the concept).
 
 ## Person and stance
@@ -49,15 +49,15 @@ Each pair shows one rule. Every "after" sample passes prose-lint and follows the
 
 ### A pronoun with no clear noun
 
-- Before: "Call `close()` on the stream after the reader finishes. It frees memory."
-- After: "Call `close()` on the stream after the reader finishes. The `close()` call frees memory."
+- Before: "Call `close()` on the stream after the reader finishes. It releases the file."
+- After: "Call `close()` on the stream after the reader finishes. The `close()` call releases the file."
 - Why: "It" could mean the stream, the reader or the call. Repeat the noun.
 
 ### A stack of nouns
 
 - Before: "Check the database connection pool timeout error message."
-- After: "Check the error message about the timeout in the connection pool."
-- Why: five nouns in a row hide which word is the main one. Keep at most 2 nouns before a noun.
+- After: "Check the error message about the timeout in the database connection pool."
+- Why: six nouns in a row hide which word is the main one. Keep at most 2 nouns before a noun.
 
 ### An -ing phrase as the subject
 
@@ -103,8 +103,8 @@ Each pair shows one rule. Every "after" sample passes prose-lint and follows the
 
 ### A long sentence with many clauses
 
-- Before: "The function reads the file, and it splits each line into words, and then it counts the words, but it skips empty lines, so the total can be lower than the number of lines."
-- After: "The function reads the file and splits each line into words. Then it counts the words. The function skips empty lines, so the total can be lower than the number of lines."
+- Before: "The function reads the file, and it skips empty lines, and then it counts the other lines, but it stops at the first line that starts with `#`, so the count can be lower than the number of lines in the file."
+- After: "The function reads the file and skips empty lines. Then it counts the other lines. The function stops at the first line that starts with `#`, so the count can be lower than the number of lines in the file."
 - Why: one idea per sentence, and at most 2 clauses joined by and/or/but.
 
 ### A term with no definition

@@ -117,7 +117,7 @@ The proposed outline, in teaching order: beginner, then intermediate, then advan
 
 | Slug | Title | Level | Concepts | Prerequisites | Target misconception | Running-example step |
 |:--|:--|:--|:--|:--|:--|:--|
-| java-first-program | Your first Java program | beginner | compact source file, `void main()`, `IO.println`, running with `java Main.java`, compile errors | none | compile before run | `Main.java` prints the bank's name and a welcome line |
+| java-first-program | Your first Java program | beginner | compact source file, `void main()`, `IO.println`, running with `java Main.java`, compile errors | none | compile before run | `Main.java` prints the bank's name and a welcome line. The wrong version is a compile error, so show the compiler message. |
 | java-variables-and-types | Variables and primitive types | beginner | variables, `int`, `boolean`, `String` for text, assignment | java-first-program | assignment as an equation | add `String owner` and `int balance`, print them, then make a deposit with `balance = balance + 50` |
 | java-arithmetic-and-integer-division | Arithmetic and integer division | beginner | `+ - * / %`, integer division, `double`, casting | java-variables-and-types | integer division | add `int ratePercent = 3` and compute the yearly interest as `balance * ratePercent / 100` |
 | java-conditions-and-if | Conditions with if and else | beginner | `boolean` conditions, comparison operators, `if` / `else`, a first look at `&&` and `\|\|` | java-variables-and-types | `=` vs `==` | allow a withdrawal only when `amount <= balance`; otherwise print a refusal |

@@ -11,9 +11,9 @@ Every lesson has these six parts, in this order:
 1. **Frontmatter:** per the `content-model` skill. `topics` include the course's `topic` parameter plus concept topics. New lessons start as `draft: true`, `maturity: seedling`. The `title` and `slug` come from the lesson's syllabus entry in the course file.
 2. **Opening:** 2–4 objectives as "You will be able to…" with an observable verb (write, predict, trace, fix), and the prerequisites from the syllabus entry as `[[wiki-links]]`.
 3. **Body:** concept sections, each following the rules in `examples.md`. Cover the concepts that the syllabus entry lists, in that order, with one `##` section for each main concept (small related concepts can share a section). The lesson's target misconception gets the "wrong, then right" sequence.
-4. **`## Check yourself`:** 3–5 questions (predict-the-output, spot-the-bug, short explain). At least one question revisits a concept from 2 or more lessons back in the syllabus.
+4. **`## Check yourself`:** 3–5 questions (predict-the-output, spot-the-bug, short explain). At least one question revisits a concept from 2 or more lessons back in the syllabus, when the syllabus has 2 or more lessons before this one.
 5. **`## Answers`:** a separate section below `## Check yourself`, numbered to match the questions. Each answer gives the answer and one sentence that says why. Code output in an answer follows the same real-output rule as the body. This section is a fallback until [issue #24](https://github.com/trinhvandat/leonard-workspace/issues/24) adds a hidden-answer component. Until that component exists, never hide answers another way (no HTML `<details>`, no invented component).
-6. **Footer:** `Previous: [[<previous-slug>]]` and `Next: [[<next-slug>]]`, each only when that lesson file exists (see "Chaining lessons").
+6. **Footer:** `Previous: [[<previous-slug>]]` and `Next: [[<next-slug>]]`, each only when that lesson file exists (see "Chaining lessons"). When neither file exists, the footer is empty: write nothing, not even a heading.
 
 The frontmatter of a new lesson:
 
@@ -44,6 +44,8 @@ You will be able to:
 Before this lesson, read [[<prerequisite-slug>]].
 ```
 
+When the syllabus entry's prerequisites are `none`, write one sentence that says the lesson needs no earlier lesson, and name any tool that the reader must install first.
+
 ## Levels
 
 Each syllabus entry has a level. The level decides how much help a lesson gives, because guidance that helps a beginner gets in the way of an advanced reader (the expertise-reversal effect, Kalyuga).
@@ -71,7 +73,7 @@ The course file lists the common misconceptions of its language by level (`## Mi
 - **One target per lesson:** the one that the syllabus entry names. Do not pick a different one, and do not add a second one.
 - **Teach the target in three places:** a predict-first question that a reader with the misconception gets wrong; the "wrong, then right" sequence from `examples.md`; and one spot-the-bug question in `## Check yourself`. At beginner level, add a misconception callout as well.
 - **Use the list, not your own guess.** Teachers predict badly which mistakes learners make most, so the list comes from research on real learner errors. If you notice another mistake while you draft, mention it in one sentence at most, and report it in your draft report. Do not edit the course file.
-- **Show the real result.** The wrong version's output or error must come from a real run, like any other output (`SKILL.md` rule 7).
+- **Show the real result.** The wrong version's output or error follows the same real-output rule as any other output (`SKILL.md` rule 7): from a real run, or marked `OUTPUT-UNVERIFIED`.
 
 ## Chaining lessons
 
