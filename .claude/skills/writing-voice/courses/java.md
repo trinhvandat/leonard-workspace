@@ -14,9 +14,14 @@ runnable: >
   Beginner lessons: a compact source file (final in Java 25, JEP 512) with an instance
   main method `void main() { … }` and no class around it. Print with `IO.println(…)`.
   Other classes, such as BankAccount, go in the same file below `main`.
-  From java-static-members on: the full class form, `public class Main` first in the file,
-  with `public static void main(String[] args)`; other classes follow it in the same file,
-  without `public`. `IO.println(…)` stays the print call in both forms.
+  A compact source file imports the whole `java.base` module for you, so `List`, `Map`
+  and the other `java.util` classes need no `import` line.
+  From java-static-members on: the full class form, `public class Main` as the first class
+  in the file, with `public static void main(String[] args)`; other classes follow it in
+  the same file, without `public`. The full class form does not import `java.base` for you:
+  put every `import` line (for example `import java.util.List;`, or
+  `import module java.base;`) at the top of the file, above `public class Main`.
+  `IO.println(…)` stays the print call in both forms and needs no import.
 topic: java-course
 running_example: BankAccount
 ```
