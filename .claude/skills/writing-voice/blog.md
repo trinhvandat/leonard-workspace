@@ -32,8 +32,9 @@ A blog post is never a tutorial. Step-by-step teaching for a learner belongs in 
 A blog post has no course file, so the post itself carries what a course file would hold:
 
 - **Name the language and the version in the text when they matter.** They matter when the code, the output or an error message depends on them. For example: "The examples use <language> <version>."
-- **Run every complete example** with the local toolchain, and paste its real output in its own block, right after the code. The rules in `examples.md` apply, except the level rules above.
-- **When you cannot run an example** (no toolchain, or a different version from the one the post names), write the output you expect from reading the code. Put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above that output block, and list every unverified block in your draft report, so it is run before publishing.
+- **Run every complete example** with the local toolchain for the language that the post names, and paste its real output in its own block, right after the code. Only a block in a programming language counts as an example: shell, config and data blocks are never run. The rules in `examples.md` apply, except the level rules above.
+- **When the local toolchain is missing** or has a different version from the one the post names, you may use the `toolchain_fallback` of a course file in `courses/` with the same `language`, if one exists. Use it only when its `toolchain_fallback_check` prints the version that the post names.
+- **When you cannot run an example** (neither toolchain works), write the output you expect from reading the code. Put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above that output block, and list every unverified block in your draft report, so it is run before publishing.
 - **Never present guessed output as real.** That rule covers error messages, versions and timings, too.
 
 ## Reference voice
