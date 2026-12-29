@@ -331,3 +331,105 @@ Dagstuhl 19281 (notional machines); Guo 2013 (Python Tutor); Hermans et al.
 (Blackbox mistakes); Langhout & Aniche (atoms of confusion in Java); Mayer
 (multimedia principles); Diátaxis; Kalyuga (expertise reversal); Karpicke
 (retrieval practice).
+
+## Revision 2 (2026-12-29): lessons from chapter-forge
+
+Status: draft, awaiting approval.
+
+### Why
+
+Leonard compared the harness with `chapter-forge`, whose Java course run
+(`Onward-playbook/.chapter-forge/training/`: 8 merged lessons, profile,
+syllabus, review guide) he rates highly. The comparison
+(`.superpowers/sdd/2026-12-29-writing-harness/chapter-forge-comparison.md`)
+found that its edge is the **pipeline**, not the voice: every code block is
+re-run by an independent checker, a fixed rubric gives a pass/fail verdict,
+findings are fixed in a loop, and lessons have more scaffolding. Leonard
+picked all four groups to adopt. Everything in the original design stays;
+this section adds to it and overrides it only where it says so.
+
+### Changes
+
+**R2.1 Real output: `fact-checker` agent + toolchain fallback.**
+- New course parameter `toolchain_fallback`: the command that runs one
+  example when the local toolchain is missing or its version differs from
+  `version`. Java: a container run of the pinned JDK, e.g.
+  `docker run --rm -v "$PWD":/w -w /w eclipse-temurin:25 java Main.java`
+  (plus the matching version check). Order: local toolchain if it matches →
+  `toolchain_fallback` → only then `OUTPUT-UNVERIFIED`.
+- New course parameter `doc_roots`: official documentation roots used to
+  check language claims (Java: JLS, JEPs, JDK API docs).
+- New read-only agent `.claude/agents/fact-checker.md`, language-neutral. It
+  extracts every complete code block to scratch files, runs each with the
+  course's `run` / `toolchain_fallback`, and diffs the real output with the
+  lesson's output block (mismatch = CRITICAL). It checks every claim about
+  language rules, versions and APIs against `doc_roots`; a wrong claim is
+  CRITICAL, a claim with no `[n]` source is MEDIUM. It writes scratch files
+  only, never the lesson.
+- `/draft-lesson` and `/draft-note` dispatch `fact-checker` and
+  `prose-reviewer` in parallel (a blog post gets fact-checker too; with no
+  course file it uses the language/version the post names).
+
+**R2.2 Rubric, verdict and fix loop.** *Overrides "Stops with the draft and
+the review findings" in Commands.*
+- New `.claude/skills/writing-voice/rubric.md`: about 8 pass/fail items, each
+  with an id. Lesson items: objectives numbered (2–4); every objective taught
+  in the body and tagged by ≥ 1 question; all lesson-shape parts present;
+  every output block real (no `OUTPUT-UNVERIFIED`); lint clean or every kept
+  warning justified; one target misconception taught in its three places;
+  no overlap with another lesson's scope; length inside the course band.
+  Blog posts use the items marked "all".
+- Both reviewers end with the same contract: line 1 `VERDICT: PASS|FAIL`,
+  line 2 `Rubric: n/N` (prose-reviewer) or `Runs: n/n matched`
+  (fact-checker), then `- [SEV] file:line — issue → fix`. FAIL iff any
+  CRITICAL/HIGH/MEDIUM.
+- The commands now loop: after both reviews, the drafter fixes every
+  CRITICAL/HIGH/MEDIUM finding, re-runs the lint and dispatches both
+  reviewers again on the new revision. At most 3 rounds, then stop. The
+  draft still stays `draft: true`; **Leonard is the approver** (no approver
+  agent). Writing and review stay separate passes: the drafter never
+  reviews its own draft.
+- Calibration: `rubric.md` has a `calibration:` slot. When Leonard approves a
+  lesson, its slug goes there; any later change to the rubric or reviewers
+  must still give PASS on that lesson.
+
+**R2.3 Lesson structure.** *Extends "Lesson shape".* New order:
+1. Frontmatter (unchanged).
+2. Opening: a 2–3 sentence situation from the running example; numbered
+   objectives (2–4, "You will be able to…"); a key-terms table
+   `| Term | Plain meaning | Example |` (3–8 rows, from glossary + course
+   terms; each term is still defined at first use); prerequisites.
+3. Body sections (concept framing → worked example → explanation →
+   optional **Common error** → practice task). A Common error (0–1 per
+   section) shows the wrong line, the real compiler/runtime message, how to
+   read the message, and the fix. It is separate from the lesson's one target
+   misconception.
+4. `## Summary`: 3–6 bullets.
+5. `## Check yourself`: 3–5 questions, each starting `(Objective N)`.
+6. `## Answers`.
+7. `## Practice`: 2–3 tasks, easy → harder, each with a `Hint:` line (no
+   `<details>`; quiz components stay in #24).
+8. Footer.
+- Syllabus rows get an `Out of scope` column (what this lesson must not
+  teach because another lesson owns it); the reviewer flags overlap as
+  MEDIUM.
+- Sources: facts about the language carry `[n]` markers that point to the
+  note's frontmatter `citations` list (already rendered by `CitationList`),
+  so no new UI and no `## Sources` heading.
+- Length band (our call): beginner lessons 1,500–3,500 words of prose,
+  excluding code; split a lesson that needs more. The band is a course
+  parameter (`lesson_words`) so another course can change it.
+
+### Not adopted
+
+Vietnamese voice and banking/SDLC content; per-lesson handoff files and a
+tracker (git history and the draft report do that job here); an approver
+agent (Leonard approves); a 10k-word lesson length (too heavy for B1–B2
+readers).
+
+### Validation
+
+Redraft `java-first-program` with the new harness, using the Docker
+fallback, and show: fact-checker `Runs: n/n matched` with 0
+`OUTPUT-UNVERIFIED`, prose-reviewer `VERDICT: PASS`, the loop round count,
+and a light + dark recording of the page.
