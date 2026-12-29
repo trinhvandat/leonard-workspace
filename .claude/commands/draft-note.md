@@ -43,16 +43,16 @@ Note the path, each check command and the first line of its version output: the 
 ## 4. Write the draft
 
 - Write the post in the shape that `blog.md` gives: one type only, first person, a lead of 1–2 sentences before the first heading, one concrete thing followed through, the reason before the mechanism, and advanced level for examples and diagrams.
-- Name the language and the version in the text when the code, the output or an error message depends on them.
+- Name the language and the version in the text whenever the post has a runnable example.
 - Define every technical term at its first use, with the term from `glossary.md`. Do not edit `glossary.md`. Note each general term that it lacks for the report.
-- Put a `[n]` marker on every claim about a language rule, a version or an API, and list its URL as the n-th entry of `citations`. The URL is a page of the language's official docs for that version (the `doc_roots` of a course file with the same `language`, when one exists), and it is the page that states the claim. Write no `## Sources` heading. When you cannot find a claim in those docs, leave the claim out, and note it for the report.
+- Put a `[n]` marker on every claim about a language rule, a version or an API, and list its URL as the n-th entry of `citations` (`blog.md` "Sources"). The URL is a page of the language's official docs for that version (the `doc_roots` of a course file with the same `language`, when one exists), and it is the page that states the claim. Write no `## Sources` heading. When you cannot find a claim in those docs, leave the claim out, and note it for the report.
 - For a diagram, use only the components in `diagrams.md`. When none fits, insert `{/* NEEDS-DIAGRAM(<kind>, #24): <what it must show> */}` at that spot. Never draw ASCII art or raw SVG.
 - When the post needs a piece that does not exist yet (a `[[wiki-link]]` target, or a how-to that an explanation points to), do not write it inside this post. Note it for the report.
 
 ## 5. Run the code
 
 - **Path `local` or `fallback`:** run every complete runnable example with that path's command, in a scratch folder outside the repo, one folder per example. `cd` into the example's own folder first, because a fallback may read the current folder. Paste the real output in its own block, right after the code.
-- **Path `none`:** write the output you expect from reading the code. Put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above each output block, with the reason from step 3.
+- **Path `none`:** write the output you expect from reading the code. Put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above each output block, with the reason from step 3. Leave out every Common error (`examples.md` "Common error"): its message must come from a real run.
 
 Never present guessed output, versions, error messages or timings as real.
 
@@ -94,9 +94,10 @@ One round is: both reviews (step 7), then, when a verdict is `FAIL`, one pass of
   1. Fix every CRITICAL, HIGH and MEDIUM finding from both reports, in the new file only. LOW findings do not fail a verdict: fix them only when the fix is plain, and list the rest in the report. Every fix keeps all the rules of steps 4–6 and `draft: true`.
   2. When a finding gives the real output to paste, run that example yourself with the path from step 3, and paste the output of your own run.
   3. A finding that you cannot fix (for example, an `OUTPUT-UNVERIFIED` block when the path is `none`) stays: hand it on as a known gap, with its reason.
-  4. A finding that comes back in a later round unchanged (the same rule at the same line, or the same quoted words) is `repeated`. Do not try a different workaround for it: leave it, hand it on as a known gap, and list it as `repeated` in the report.
-  5. Run step 6 again: lint, fix, lint again.
-  6. Dispatch both reviewers again, in parallel, as in step 7, with the next round number and the updated known gaps.
+  4. A finding that comes back in a later round with the same rule and the same quoted words from the draft is `repeated`. Compare the quoted words, not the line number, because line numbers move after a fix. Do not try a different workaround for a `repeated` finding: leave it, hand it on as a known gap, and list it as `repeated` in the report.
+  5. **A fix pass that changes nothing:** when you changed nothing in the file, because every open CRITICAL, HIGH and MEDIUM finding is a known gap or `repeated`, stop the loop and go to step 9. A new review of the same revision gives the same verdicts, so do not dispatch the reviewers again.
+  6. Run step 6 again: lint, fix, lint again.
+  7. Dispatch both reviewers again, in parallel, as in step 7, with the next round number and the updated known gaps.
 
 ## 9. Stop and report
 
@@ -105,7 +106,7 @@ Stop here. Report:
 - the draft path, the post type (explanation or how-to), and that `draft: true` stays;
 - the toolchain path used (`local`, `fallback` or `none`), the language and version, each check command and the first line of its version output, and whether the output is real or unverified (or that the post has no runnable example);
 - the lint stats line (average sentence length and Flesch) from the last run, and each warning that stays, with its reason;
-- for each round: the round number and both verdict lines of each reviewer (`VERDICT` with `Rubric: n/8`, and `VERDICT` with `Runs: m/t matched`); then the number of rounds run, or that the reviews were not run (step 7);
+- for each round: the round number and both verdict lines of each reviewer (`VERDICT` with `Rubric: n/8`, and `VERDICT` with `Runs: m/t matched`); then the number of rounds run and why the loop stopped (both `PASS`, round 3, or a fix pass that changed nothing), or that the reviews were not run (step 7);
 - the findings still open after the last round, as the agents returned them, with each `repeated` finding marked, and the LOW findings that you did not fix;
 - every `OUTPUT-UNVERIFIED` block, with its line and reason (there should be none; each one must be run before the post is published);
 - every `NEEDS-DIAGRAM` marker, with its line, kind and what it must show;

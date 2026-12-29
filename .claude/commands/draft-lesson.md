@@ -76,7 +76,7 @@ Write no `<details>` element, no quiz component and no `## Sources` heading. Als
 ## 6. Run the code
 
 - **Path `local` or `fallback`:** run every complete example with that path's command, in a scratch folder outside the repo, one folder per example. `cd` into the example's own folder first, because the fallback reads the current folder. Paste the real output in its own block, right after the code. Run a fragment inside the full earlier file that it names. The wrong version in "wrong, then right", the wrong code of each Common error and every output in `## Answers` follow the same rule.
-- **Path `none`:** write the output you expect from reading the code. Put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above each output block, with the reason from step 4, and say so in the report.
+- **Path `none`:** write the output you expect from reading the code. Put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above each output block, with the reason from step 4, and say so in the report. Leave out every Common error (`examples.md` "Common error"): its message must come from a real run.
 
 Never present guessed output, versions, error messages or timings as real.
 
@@ -127,9 +127,10 @@ One round is: both reviews (step 9), then, when a verdict is `FAIL`, one pass of
   1. Fix every CRITICAL, HIGH and MEDIUM finding from both reports, in the new file only. LOW findings do not fail a verdict: fix them only when the fix is plain, and list the rest in the report. Every fix keeps all the rules of steps 5–7, `draft: true` and the neighbour-edit rule.
   2. When a finding gives the real output to paste, run that example yourself with the path from step 4, and paste the output of your own run.
   3. A finding that you cannot fix (for example, an `OUTPUT-UNVERIFIED` block when the path is `none`) stays: hand it on as a known gap, with its reason.
-  4. A finding that comes back in a later round unchanged (the same rule at the same line, or the same quoted words) is `repeated`. Do not try a different workaround for it: leave it, hand it on as a known gap, and list it as `repeated` in the report.
-  5. Run step 8 again: lint, fix, lint again.
-  6. Dispatch both reviewers again, in parallel, as in step 9, with the next round number and the updated known gaps.
+  4. A finding that comes back in a later round with the same rule and the same quoted words from the draft is `repeated`. Compare the quoted words, not the line number, because line numbers move after a fix. Do not try a different workaround for a `repeated` finding: leave it, hand it on as a known gap, and list it as `repeated` in the report.
+  5. **A fix pass that changes nothing:** when you changed nothing in the file, because every open CRITICAL, HIGH and MEDIUM finding is a known gap or `repeated`, stop the loop and go to step 11. A new review of the same revision gives the same verdicts, so do not dispatch the reviewers again.
+  6. Run step 8 again: lint, fix, lint again.
+  7. Dispatch both reviewers again, in parallel, as in step 9, with the next round number and the updated known gaps.
 
 ## 11. Stop and report
 
@@ -139,7 +140,7 @@ Stop here. Report:
 - the toolchain path used (`local`, `fallback` or `none`), each check command and the first line of its version output, compared with `version`, and whether the output is real or unverified;
 - the neighbour files whose footer line you changed, and the line you wrote in each;
 - the lint stats line (average sentence length and Flesch) from the last run, each warning that stays with its reason, and the prose word count against `lesson_words`;
-- for each round: the round number and both verdict lines of each reviewer (`VERDICT` with `Rubric: n/8`, and `VERDICT` with `Runs: m/t matched`); then the number of rounds run, or that the reviews were not run (step 9);
+- for each round: the round number and both verdict lines of each reviewer (`VERDICT` with `Rubric: n/8`, and `VERDICT` with `Runs: m/t matched`); then the number of rounds run and why the loop stopped (both `PASS`, round 3, or a fix pass that changed nothing), or that the reviews were not run (step 9);
 - the findings still open after the last round, as the agents returned them, with each `repeated` finding marked, and the LOW findings that you did not fix;
 - every `OUTPUT-UNVERIFIED` block, with its line and reason (there should be none; each one must be run before the lesson is published);
 - every `NEEDS-DIAGRAM` marker, with its line, kind and what it must show;

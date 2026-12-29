@@ -1,6 +1,6 @@
 # Blog — the shape of a blog post
 
-Load this file when you write or edit a blog post. A blog post uses the same voice as a course lesson (`voice.md`, `glossary.md`), so the garden reads as one author. Only the shape, the person and the level differ. This file is language-neutral, and a blog post has no course file.
+Load this file when you write or edit a blog post. A blog post uses the same voice as a course lesson (`voice.md`, `glossary.md`), so the garden reads as one author. Only the shape, the person and the level differ. This file is language-neutral, and a blog post has no course file of its own.
 
 ## Pick one type
 
@@ -29,13 +29,21 @@ A blog post is never a tutorial. Step-by-step teaching for a learner belongs in 
 
 ## Code and real output
 
-A blog post has no course file, so the post itself carries what a course file would hold:
+A blog post has no course file of its own, so the post itself carries what a course file would hold:
 
-- **Name the language and the version in the text when they matter.** They matter when the code, the output or an error message depends on them. For example: "The examples use <language> <version>."
+- **Name the language and the version in the text whenever the post has a runnable example.** For example: "The examples use <language> <version>." A post whose code is only shell, config or data blocks needs no language or version.
 - **Run every complete example** with the local toolchain for the language that the post names, and paste its real output in its own block, right after the code. Only a block in a programming language counts as an example: shell, config and data blocks are never run. The rules in `examples.md` apply, except the level rules above.
 - **When the local toolchain is missing** or has a different version from the one the post names, you may use the `toolchain_fallback` of a course file in `courses/` with the same `language`, if one exists. Use it only when its `toolchain_fallback_check` prints the version that the post names.
 - **When you cannot run an example** (neither toolchain works), write the output you expect from reading the code. Put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above that output block, and list every unverified block in your draft report, so it is run before publishing.
 - **Never present guessed output as real.** That rule covers error messages, versions and timings, too.
+
+## Sources
+
+- **Which claims need a source:** every claim about a language rule (what compiles, what an operator does), a version (in which version a feature became final) or an API (what a library method returns). Put a marker `[n]` at the end of that claim, before the full stop.
+- **What `[n]` points to:** the n-th URL in the frontmatter `citations` list, counting from 1. The page renders that list under "Citations", so write no `## Sources` heading and no list of sources in the body.
+- **Which URLs:** a page of the language's official specification, reference or API docs for the version that the post names (the `doc_roots` of a course file with the same `language`, when one exists). Use the page that states the claim, not the start page, and never a blog or a Q&A site. List each URL once, and reuse its number for a second claim.
+- **No source, no claim:** when you cannot find a claim in those docs, leave the claim out, or say only what the example shows. Report the claim in your draft report.
+- What an example prints needs no marker. The real output block is the evidence.
 
 ## Reference voice
 
