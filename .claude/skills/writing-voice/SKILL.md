@@ -21,7 +21,7 @@ Every blog post and course lesson in the garden uses this one voice, so the gard
 4. **Define every term at first use**, and use one term per concept, as `glossary.md` lists it.
 5. **Name the subject.** Use active voice and the simple present. Use the imperative for steps. Do not start a sentence with a bare "This is…" or "It means…".
 6. **Show, then explain.** Frame the concept in one sentence, show a worked example, then explain it by pointing back to its lines.
-7. **Never present guessed output as real.** Run the code and paste its real output. If you cannot run it (no toolchain, or a different version), write the output you expect from reading the code, put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above that output block, and list every unverified block in your draft report so it is run before publishing.
+7. **Never present guessed output as real.** Run the code and paste its real output. Use the local toolchain when its version matches; otherwise use the course's `toolchain_fallback` when its version matches (the order is in `examples.md`). Only when neither works, write the output you expect from reading the code, put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above that output block, and list every unverified block in your draft report so it is run before publishing.
 8. **Never draw ASCII or SVG diagrams.** Use a design-system component, or leave a `NEEDS-DIAGRAM` marker.
 
 ## Person
@@ -39,8 +39,9 @@ Every blog post and course lesson in the garden uses this one voice, so the gard
 | `diagrams.md` | a concept has runtime state (values change, references, aliasing, recursion, calls) |
 | `course.md` + `courses/<course>.md` | you write or edit a course lesson |
 | `blog.md` | you write or edit a blog post |
+| `rubric.md` | you review, or you run the fix loop |
 
-`courses/<course>.md` holds everything specific to one course: language, version, run command, runnable form, topic tag, running example, terms, misconceptions and the syllabus. The other files stay language-neutral. Never put a language or a version into them.
+`courses/<course>.md` holds everything specific to one course: language, version, run commands (local and fallback), runnable form, documentation roots, lesson length, topic tag, running example, terms, misconceptions and the syllabus. The other files stay language-neutral. Never put a language or a version into them.
 
 ## Check with the lint
 

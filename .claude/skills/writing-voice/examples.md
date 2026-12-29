@@ -2,13 +2,15 @@
 
 Load this file when a piece has code. The rules come from learning research: worked examples (Sweller), subgoal labels (Margulieux et al. 2012), PRIMM (Sentance), cognitive conflict (Ma et al.) and atoms of confusion (Langhout & Aniche).
 
-This file is language-neutral. Six things come from the course file `courses/<course>.md`:
+This file is language-neutral. Eight things come from the course file `courses/<course>.md`:
 
 - `language`: the language, and also the code-fence language.
 - `version`: the version that every example must run on.
 - `toolchain_check`: the command that prints the local version; compare it with `version`.
 - `runnable`: what a complete example looks like in that language.
 - `run`: the command that runs one example file.
+- `toolchain_fallback`: the command that runs one example file when the local toolchain cannot.
+- `toolchain_fallback_check`: the command that prints the version that `toolchain_fallback` runs.
 - `running_example`: the domain that grows across the course.
 
 The samples below are Java-like pseudo-code in a `text` fence. Their shape matters, not their syntax. Never copy their syntax. Write every real example in the course's `runnable` form, with its main method and its print call. In a real lesson, use the course's `language` as the fence language. A blog post has no course file: state the language and version in the text when they matter.
@@ -23,6 +25,8 @@ For each concept, use this order (the research has no settled order; this order 
 
 Do not explain the whole concept before the reader sees any code. Do not show code without a framing sentence first.
 
+In a course lesson, each section then has an optional Common error (see "Common error") and its practice task (see "Worked example and practice"), in that order.
+
 ## Worked example and practice
 
 - Each new concept gets **one fully worked example**, then **one practice task that differs in one feature**.
@@ -32,7 +36,7 @@ Do not explain the whole concept before the reader sees any code. Do not show co
 
 ## Subgoal labels
 
-- Put **2–5 subgoal labels** inside each worked example (the first complete example of a concept), as comments: `// 1. Read input`. An example with only one step has one label. Code in the wrong and fixed versions, in practice tasks, in `## Check yourself` and in `## Answers` needs no labels.
+- Put **2–5 subgoal labels** inside each worked example (the first complete example of a concept), as comments: `// 1. Read input`. An example with only one step has one label. Code in the wrong and fixed versions, in a Common error, in practice tasks, in `## Check yourself` and in `## Answers` needs no labels.
 - A label names the purpose of a group of lines, not what one line does.
 - **Reuse the same labels across lessons**, so the reader learns the pattern and not only the code. The standard set is:
 
@@ -52,8 +56,11 @@ Do not explain the whole concept before the reader sees any code. Do not show co
 - **Short:** 25 lines or fewer, with one new concept per snippet. Leave out everything the lesson does not teach.
 - **Full English identifiers:** `totalPrice`, not `tp`.
 - **Always show the real output** in its own block, right after each complete example in the body and each code answer in `## Answers`. A `## Check yourself` question shows no output: its answer holds the output.
-- **The code must compile and run.** Before you write output, check the local toolchain with the course's `toolchain_check` command and compare it with `version`. Then run every complete example with the `run` command and paste the real output.
-- If you cannot run the code (the toolchain is missing, or the version is different), write the output you expect from reading the code. Put this MDX comment directly above that output block, and list every unverified block in your draft report so it is run before publishing:
+- **The code must compile and run.** Run every complete example and paste its real output. Use the first toolchain in this order that works:
+  1. **Local:** run the course's `toolchain_check` and compare the version it prints with `version`. When they match, run each example with the `run` command.
+  2. **Fallback:** when the local toolchain is missing or its version differs, run `toolchain_fallback_check` and compare its version with `version`. When they match, run each example with `toolchain_fallback`, from the folder that holds the example file.
+  3. **Unverified:** only when neither step works (for example, the fallback tool is not installed, does not start, or prints a different version), write the output you expect from reading the code.
+- For each output from step 3, put this MDX comment directly above that output block, and list every unverified block in your draft report so it is run before publishing. The reason names what failed in steps 1 and 2:
 
   ```mdx
   {/* OUTPUT-UNVERIFIED: <reason> */}
@@ -141,6 +148,60 @@ public class Main {
 
 ```text
 Total: 245
+```
+
+## Common error
+
+A **Common error** shows one slip that learners often make with a section's concept, and the real message that the compiler or the runtime prints for it. The reader learns to read an error message instead of fearing it. A body section of a lesson has 0–1 Common error, after the explanation and before the practice task.
+
+A Common error is separate from the lesson's target misconception:
+
+- The target misconception is a wrong belief, taught in three places with "Wrong, then right" (`course.md`). A Common error is a slip that gives a message, such as a misspelt name or a missing bracket.
+- A Common error is not a second misconception. Do not put one in the section that holds the "Wrong, then right" sequence.
+- Do not write a Common error as a blockquote. The `**Common mistake:**` callout belongs to the misconception.
+
+A Common error has four parts, in this order:
+
+1. **The wrong code:** a paragraph that starts with `**Common error:**` and names the slip in one sentence. Then the complete example with the wrong line marked as in "Wrong, then right". Keep the example complete, so that a reviewer can run it again.
+2. **The message:** the whole message from a real run, in its own `text` block. Do not shorten it or change it. If no toolchain in the order above can run the code, leave the Common error out. It is optional, and a guessed message teaches the reader something false.
+3. **How to read the message:** 2–4 sentences that go through the message from the top. Name where the error is (the file and the line number), what kind of error it is, and what the detail lines show (for example, the `^` mark and the name that is wrong).
+4. **The fix:** one sentence that names the cause, then the fixed line in its own code block. The fixed line is a fragment of the example above it, so it has no output block.
+
+A Common error, as a model. The message comes from a real run of this code:
+
+**Common error:** you misspell the name of a variable.
+
+```text
+public class Main {
+    public static void main(String[] args) {
+        int[] prices = {120, 80, 45};
+
+        int totalPrice = 0;
+        for (int i = 0; i < prices.length; i++) {
+            totalPrice = totalPrice + prices[i];
+        }
+
+        System.out.println("Total: " + totalPrise); // ❌ compile error
+    }
+}
+```
+
+```text
+Main.java:10: error: cannot find symbol
+        System.out.println("Total: " + totalPrise); // ❌ compile error
+                                       ^
+  symbol:   variable totalPrise
+  location: class Main
+1 error
+error: compilation failed
+```
+
+The first line gives the file, the line number and the kind of error: on line 10, the compiler cannot find a name. The next line repeats line 10, and the `^` mark below it points to the start of the unknown name. The `symbol:` line names the unknown name, `totalPrise`, and the `location:` line names the class where the compiler looked for it.
+
+The cause: the name in the print call does not match the name of the variable. Write the name in the same way as in its declaration:
+
+```text
+        System.out.println("Total: " + totalPrice);
 ```
 
 ## Beginner-safe code

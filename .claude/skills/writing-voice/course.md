@@ -1,19 +1,25 @@
 # Course — lesson shape, levels and chaining lessons
 
-Load this file, together with the course file `courses/<course>.md`, when you write or edit a course lesson. This file is language-neutral. Everything specific to one course (language, version, run command, running example, terms, misconceptions and the lesson order) lives in the course file. Never put a language or a version into this file.
+Load this file, together with the course file `courses/<course>.md`, when you write or edit a course lesson. This file is language-neutral. Everything specific to one course (language, version, run commands, documentation roots, lesson length, running example, terms, misconceptions and the lesson order) lives in the course file. Never put a language or a version into this file.
 
 A course lesson is a Diátaxis **tutorial**: it leads the reader to a working result, one step at a time. Show the destination first, stay concrete, give one way to do each thing (no alternatives), keep explanation short, and make sure every step works when the reader runs it. Explanation and how-to belong in blog posts (`blog.md`); link to them instead of mixing them in.
 
 ## Lesson shape
 
-Every lesson has these six parts, in this order:
+Every lesson has these eight parts, in this order:
 
-1. **Frontmatter:** per the `content-model` skill. `topics` include the course's `topic` parameter plus concept topics. New lessons start as `draft: true`, `maturity: seedling`. The `title` and `slug` come from the lesson's syllabus entry in the course file.
-2. **Opening:** 2–4 objectives as "You will be able to…" with an observable verb (write, predict, trace, fix), and the prerequisites from the syllabus entry as `[[wiki-links]]`.
-3. **Body:** concept sections, each following the rules in `examples.md`. Cover the concepts that the syllabus entry lists, in that order, with one `##` section for each main concept (small related concepts can share a section). The lesson's target misconception gets the "wrong, then right" sequence.
-4. **`## Check yourself`:** 3–5 questions (predict-the-output, spot-the-bug, short explain). At least one question revisits a concept from 2 or more lessons back in the syllabus, when the syllabus has 2 or more lessons before this one.
-5. **`## Answers`:** a separate section below `## Check yourself`, numbered to match the questions. Each answer gives the answer and one sentence that says why. Code output in an answer follows the same real-output rule as the body. This section is a fallback until [issue #24](https://github.com/trinhvandat/leonard-workspace/issues/24) adds a hidden-answer component. Until that component exists, never hide answers another way (no HTML `<details>`, no invented component).
-6. **Footer:** `Previous: [[<previous-slug>]]` and `Next: [[<next-slug>]]`, each only when that lesson file exists (see "Chaining lessons"). When neither file exists, the footer is empty: write nothing, not even a heading.
+1. **Frontmatter:** per the `content-model` skill. `topics` include the course's `topic` parameter plus concept topics. New lessons start as `draft: true`, `maturity: seedling`. The `title` and `slug` come from the lesson's syllabus entry in the course file. `citations` lists the sources that the `[n]` markers point to (see "Sources").
+2. **Opening:** four parts before the first `##` heading, in this order (see "The opening"):
+   1. a situation of 2–3 sentences from the running example;
+   2. 2–4 numbered objectives;
+   3. a key-terms table;
+   4. the prerequisites.
+3. **Body:** concept sections. Cover the concepts that the syllabus entry lists, in that order, with one `##` section for each main concept (small related concepts can share a section). Each section follows the order in `examples.md`: concept framing, worked example, explanation, an optional Common error, then the practice task. Teach every objective in the body. Do not teach a topic that the entry's `Out of scope` cell names: the lesson named there owns it. The lesson's target misconception gets the "wrong, then right" sequence.
+4. **`## Summary`:** 3–6 bullets. Each bullet states one point from the body in one sentence. A bullet adds no new fact, term or code.
+5. **`## Check yourself`:** 3–5 numbered questions (predict-the-output, spot-the-bug, short explain). Each question starts with `(Objective N)`, where N is the number of the objective that the question checks. Every objective has at least one question. At least one question revisits a concept from 2 or more lessons back in the syllabus, when the syllabus has 2 or more lessons before this one. That question still tags one objective of this lesson.
+6. **`## Answers`:** a separate section below `## Check yourself`, numbered to match the questions. Each answer gives the answer and one sentence that says why. Code output in an answer follows the same real-output rule as the body. This section is a fallback until [issue #24](https://github.com/trinhvandat/leonard-workspace/issues/24) adds a hidden-answer component. Until that component exists, never hide answers another way (no HTML `<details>`, no invented component).
+7. **`## Practice`:** 2–3 numbered tasks, from easy to harder, with task types from the level table (see "Levels"). Each task has a `Hint:` line: a paragraph inside the task's list item that starts with `Hint:` and gives one step toward the solution, not the solution. A practice task has no entry in `## Answers`, because the reader checks it by running their own code. So a task with one fixed answer, such as a Parsons-style reorder task, goes in `## Check yourself` instead. No `<details>` and no quiz component: those wait for issue #24.
+8. **Footer:** `Previous: [[<previous-slug>]]` and `Next: [[<next-slug>]]`, each only when that lesson file exists (see "Chaining lessons"). When neither file exists, the footer is empty: write nothing, not even a heading.
 
 The frontmatter of a new lesson:
 
@@ -26,25 +32,93 @@ topics: [<course topic>, <concept topic>]
 planted: 'YYYY-MM-DD'
 tended: 'YYYY-MM-DD'
 confidence: low
+citations:
+  - '<URL of source [1], under one of the course doc_roots>'
+  - '<URL of source [2]>'
 draft: true
 ---
 ```
 
-Use today's date for `planted` and `tended`. A concept topic is a short kebab-case name of the lesson's main concept. Reuse an existing topic tag when one fits.
+Use today's date for `planted` and `tended`. A concept topic is a short kebab-case name of the lesson's main concept. Reuse an existing topic tag when one fits. Leave out `citations` only when the lesson makes no claim that needs a source.
 
-An opening, as a model (replace the verbs and the concept):
+### The opening
+
+- **Situation:** 2–3 sentences about one moment in the running example that the lesson changes. Show the destination: say what the reader will build or fix. In the first lesson of a course, the situation introduces the running example. Do not open with a definition.
+- **Objectives:** the line `You will be able to:`, then a numbered list of 2–4 objectives. Each one starts with an observable verb (write, predict, trace, fix). The numbers are the `N` in the `(Objective N)` tags.
+- **Key-terms table:** the line `Key terms:`, then a table with the columns `| Term | Plain meaning | Example |` and 3–8 rows. Take the terms from `glossary.md` and the course file's `## Terms`, and put the term's short definition from there in the `Plain meaning` cell. Never write a different definition. The `Example` cell holds a short piece of code or a short phrase from this lesson. The table is a preview, not the first use: still bold and define each term at its first use in the body (`glossary.md`). prose-lint reads a table as one long sentence, so the table can give one `sentence-length` warning. Keep that one warning, and give this reason in your draft report.
+- **Prerequisites:** the prerequisites from the syllabus entry as `[[wiki-links]]`.
+
+An opening, as a model (replace the situation, the verbs, the terms and the concept):
 
 ```mdx
+A shop keeps the prices of one order in a list. We want the program to add the prices and print the total. The first version prints a total that is too small, and you will see why.
+
 You will be able to:
 
-- predict the output of a loop that adds numbers.
-- fix a loop that skips the first item.
-- write a loop that counts the items in a list.
+1. predict the output of a loop that adds numbers.
+2. fix a loop that skips the first item.
+3. write a loop that counts the items in a list.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| loop | code that runs the same steps again while a condition is true | `for (int i = 0; i < prices.length; i++)` |
+| condition | an expression that is true or false and decides what runs next | `i < prices.length` |
+| variable | a name that holds a value | `totalPrice` |
 
 Before this lesson, read [[<prerequisite-slug>]].
 ```
 
 When the syllabus entry's prerequisites are `none`, write one sentence that says the lesson needs no earlier lesson, and name any tool that the reader must install first.
+
+### The closing parts
+
+A model of the closing parts (replace the content; keep the headings, the tags and the `Hint:` lines):
+
+```mdx
+## Summary
+
+- A loop runs the same steps again while its condition is true.
+- The first index of a list is 0, so a loop that adds every price starts at 0.
+- A variable such as `totalPrice` keeps the running total between the passes of the loop.
+
+## Check yourself
+
+1. (Objective 1) The list holds the prices 10, 20 and 30. What total does the loop compute?
+2. (Objective 2) A loop starts at index 1. Which price does the total leave out?
+3. (Objective 3) Which variable must the loop change to count the items?
+
+## Answers
+
+1. The total is 60. The loop adds all three prices, from index 0 to index 2.
+2. The first price. Index 0 holds the first price, and the loop never reads index 0.
+3. A counter variable, such as `count`. The loop adds 1 to `count` once for each item.
+
+## Practice
+
+1. Change the worked example so that it prints the highest price instead of the total.
+
+   Hint: keep the highest price so far in a variable, and compare each price with that variable.
+
+2. Change the counter in the worked example so that it counts only the prices above 100.
+
+   Hint: put the line that adds 1 to the counter inside an `if`, and compare the price with 100 there.
+```
+
+## Length
+
+- Count the words of prose only. Leave out the frontmatter, code blocks, output blocks and MDX component tags.
+- The lesson's prose stays inside the course's `lesson_words` band.
+- A lesson that needs more words than the band allows teaches too much for one lesson. Do not cut a part of the lesson shape to fit. Propose a split into two lessons in your draft report. Do not edit the course file.
+
+## Sources
+
+- **Which claims need a source:** every claim about a language rule (what compiles, what an operator does), a version (in which version a feature became final) or an API (what a library method returns). Put a marker `[n]` at the end of that claim, before the full stop: "The compiler checks the whole file before any line runs [1]."
+- **What `[n]` points to:** the n-th URL in the frontmatter `citations` list, counting from 1. The page renders that list with the same numbers under "Citations" (the `CitationList` component), so write no `## Sources` heading and no list of sources in the body.
+- **Which URLs:** a page under one of the course's `doc_roots`, as close to the claim as possible (the page that states the rule, not the start page). List each URL once. When a second claim uses the same page, reuse its number.
+- **No source, no claim:** when you cannot find a claim in those docs, leave the claim out, or say only what the example shows. Report the claim in your draft report.
+- What an example prints needs no marker. The real output block is the evidence.
 
 ## Levels
 
@@ -70,8 +144,8 @@ What the cells mean:
 
 The course file lists the common misconceptions of its language by level (`## Misconceptions by level`). Each syllabus entry names one of them as the lesson's target. Use the list like this:
 
-- **One target per lesson:** the one that the syllabus entry names. Do not pick a different one, and do not add a second one.
-- **Teach the target in three places:** a predict-first question that a reader with the misconception gets wrong; the "wrong, then right" sequence from `examples.md`; and one spot-the-bug question in `## Check yourself`. At beginner level, add a misconception callout as well.
+- **One target per lesson:** the one that the syllabus entry names. Do not pick a different one, and do not add a second one. A Common error (`examples.md`) is not a second target: it shows a message from the compiler or the runtime, not a wrong belief.
+- **Teach the target in three places:** a predict-first question that a reader with the misconception gets wrong; the "wrong, then right" sequence from `examples.md`; and one spot-the-bug question in `## Check yourself`. At beginner level, add a misconception callout as well. Like every question, the spot-the-bug question starts with `(Objective N)`, so one objective covers the target misconception.
 - **Use the list, not your own guess.** Teachers predict badly which mistakes learners make most, so the list comes from research on real learner errors. If you notice another mistake while you draft, mention it in one sentence at most, and report it in your draft report. Do not edit the course file.
 - **Show the real result.** The wrong version's output or error follows the same real-output rule as any other output (`SKILL.md` rule 7): from a real run, or marked `OUTPUT-UNVERIFIED`.
 
@@ -97,7 +171,7 @@ The course file's `## Syllabus` is the only source for lesson order and level. S
 
 Each course is one file, `courses/<course>.md`. A new course is one new file and needs no change to this file or to any other harness file. The course file has a parameter block at the top, then three sections.
 
-The parameter block holds these 7 parameters, by name:
+The parameter block holds these 11 parameters, by name:
 
 | Parameter | What it holds |
 |---|---|
@@ -105,15 +179,19 @@ The parameter block holds these 7 parameters, by name:
 | `version` | the version that every example must run on. Leonard picks it and edits it |
 | `toolchain_check` | the command that prints the local version of the toolchain |
 | `run` | the command that runs one example file |
+| `toolchain_fallback` | the command that runs one example file when the local toolchain is missing or its version differs from `version`, for example in a container that holds the right version |
+| `toolchain_fallback_check` | the command that prints the version that `toolchain_fallback` runs; compare it with `version` |
 | `runnable` | what a complete example looks like in this language and version |
 | `topic` | the topic tag that every lesson of the course shares |
 | `running_example` | the domain that grows across the lessons |
+| `doc_roots` | the official documentation roots that the sources of a lesson come from (see "Sources") |
+| `lesson_words` | the band of prose words for one lesson, with code left out (see "Length") |
 
 Below the parameters:
 
 - **`## Terms`:** course-specific glossary entries, in the same `| Use | Not | Short definition |` form as `glossary.md`. They add to the general terms. A course term may also say which of two general terms its language uses.
 - **`## Misconceptions by level`:** the misconceptions for this language, grouped as beginner, intermediate and advanced. Each one says what the learner believes, what is true, and which lesson targets it.
-- **`## Syllabus`:** the single source for lesson order and level. Entries are in teaching order: all beginner entries first, then intermediate, then advanced. Each entry has: slug, title, level, the concept(s) it adds, prerequisites (as syllabus slugs), the misconception it targets, and what it adds to the running example.
+- **`## Syllabus`:** the single source for lesson order and level. Entries are in teaching order: all beginner entries first, then intermediate, then advanced. Each entry has: slug, title, level, the concept(s) it adds, what is out of scope, prerequisites (as syllabus slugs), the misconception it targets, and what it adds to the running example. The `Out of scope` cell names the topics that this lesson must not teach, because another lesson owns them. Each topic is followed by the slug of the lesson that owns it in brackets, or by "(not in this course)" when no lesson owns it.
 
 Slug rules for syllabus entries:
 
