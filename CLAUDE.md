@@ -26,12 +26,15 @@ Source of truth for scope: `docs/PRD.md`. Source of truth for UI: the prototype 
   - `ui-builder` — build screens from the prototype: CSS tokens, dark mode, responsive.
   - `content-tester` — TDD for the content layer (parse, validate, derive).
   - `nextjs-reviewer` — review TS/Next.js code after it's written.
+  - `prose-reviewer` — review a drafted note or lesson against the writing voice (prose-lint + judgment rules), read-only.
 - **Skills** (`.claude/skills/`): self-written reference, read before implementing.
   - `content-model` — frontmatter schema, maturity, `[[wiki-link]]` backlinks, draft rules, derivation.
   - `design-system` — colors, fonts, dark mode, identity details from the mockup.
   - `nextjs-garden` — routes, MDX rendering, SEO, project conventions.
   - `git-flow` — trunk-based development, branch naming, Conventional Commits, PR process.
+  - `writing-voice` — plain English for B1–B2 learners, code examples, diagrams, glossary, course and blog shapes.
 - **Commands** (`.claude/commands/`): `/plan` (produce a PRP — an executable plan with validation gates — into `docs/plans/`, then stop for review), `/new-note`, `/check-content`, `/verify-build`, `/pr`, `/design-sync` (reconcile a new/updated prototype → tokens → components → pages, top-down).
+  - `/draft-note <title>` · `/draft-lesson <course> [slug]` — draft a blog post or a course lesson, lint it, hand off to `prose-reviewer`, stop with `draft: true`.
 - **Design system** (`src/system-design/`): tokens → atoms → molecules → organisms → layouts that pages import; `REGISTRY.md` is the reuse-first lookup. Governed by the `design-system` skill's consumption contract.
 - **Hooks** (`.claude/settings.json`): after every edit, auto-format (Prettier) + typecheck (`tsc --noEmit`) changed files, and **design-lint** CSS (no raw hex outside `tokens/`). No-ops safely until the toolchain exists; design-lint needs only grep.
 
