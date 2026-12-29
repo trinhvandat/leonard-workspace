@@ -358,7 +358,8 @@ this section adds to it and overrides it only where it says so.
   (plus the matching version check). Order: local toolchain if it matches →
   `toolchain_fallback` → only then `OUTPUT-UNVERIFIED`.
 - New course parameter `doc_roots`: official documentation roots used to
-  check language claims (Java: JLS, JEPs, JDK API docs).
+  check language claims (Java: JLS, the Java Language Updates guide, JDK docs
+  on docs.oracle.com).
 - New read-only agent `.claude/agents/fact-checker.md`, language-neutral. It
   extracts every complete code block to scratch files, runs each with the
   course's `run` / `toolchain_fallback`, and diffs the real output with the

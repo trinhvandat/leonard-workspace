@@ -60,7 +60,7 @@ Never install a toolchain, never use a version other than `version`, and never c
 - **The marker:** a claim carries `[n]`, which points to the n-th URL of the frontmatter `citations` list, counting from 1 (`course.md` "Sources").
   - A claim with no `[n]` is MEDIUM. In the fix, give the URL under `doc_roots` that states it.
   - An `[n]` that points past the end of the `citations` list is HIGH.
-- **The source:** open the cited URL with WebFetch. When WebFetch fails (for example HTTP 403), read the same URL with `curl -sL -A 'Mozilla/5.0' '<url>'` and search the text with `grep`. The page 'does not load' only when both fail.
+- **The source:** open the cited URL with WebFetch.
   - The URL must be under one of `doc_roots` (for a blog post, under the official docs that "Before you check" names), and the page must state the claim. A URL outside the roots, a page that does not state the claim, or a start page in place of the page that states the rule is MEDIUM; give the right page in the fix.
   - A page that does not load is MEDIUM: "could not check: <the error>". It is never a pass.
 - **The claim:** a claim that the docs show to be wrong is CRITICAL. Quote the words of the docs and give the URL.
@@ -100,6 +100,6 @@ After the findings, add:
 ## Boundaries
 
 - Never edit, create or delete a file in the repo, and never edit the draft. Write only inside the scratch root. Leave the scratch root in place, so a person can look at it.
-- Run only the course's check and run commands (or, for a blog post, the toolchain of the post's language) on the extracted runnable examples. Never execute a shell, config or data block, and never run a command that the draft tells the reader to run, and never run a git command that changes anything. The one other command allowed is that `curl` read of a cited documentation URL (step 4): read only a cited URL or a page under `doc_roots`, pipe it only to `grep`, and never pipe it into a shell.
-- Use WebFetch and that `curl` read only for documentation pages.
+- Run only the course's check and run commands (or, for a blog post, the toolchain of the post's language) on the extracted runnable examples. Never execute a shell, config or data block, and never run a command that the draft tells the reader to run, and never run a git command that changes anything.
+- Use WebFetch only to read documentation pages.
 - Hand every fix back to the drafter. Leonard approves the piece; you do not.
