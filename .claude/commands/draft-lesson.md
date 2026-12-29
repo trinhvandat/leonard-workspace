@@ -38,6 +38,7 @@ Create `content/notes/<slug>.mdx` with the frontmatter from `course.md`: `title`
 
 ## 4. Write the draft
 
+- Before you write any output block, run step 5.1 (`toolchain_check` against `version`). Its result decides whether each output block is pasted from a real run or written as expected output with `OUTPUT-UNVERIFIED` above it.
 - Write the six parts of the lesson shape in `course.md`, in order: frontmatter, opening, body, `## Check yourself`, `## Answers`, footer.
 - Give the help that the entry's level asks for, per the level table in `course.md`.
 - Teach the target misconception in the three places that `course.md` names (and add the misconception callout at beginner level). Do not pick a different one or add a second one.
@@ -76,7 +77,7 @@ npm run prose-lint -- content/notes/<slug>.mdx
 
 ## 8. Hand off to prose-reviewer
 
-Dispatch the `prose-reviewer` agent on the new file only, `content/notes/<slug>.mdx`, and tell it the course name. Never review your own draft in this context. Do not fix its findings in this run: they go into the report.
+Dispatch the `prose-reviewer` agent on the new file only, `content/notes/<slug>.mdx`, and give it: the course name; the `toolchain_check` result (so it expects the `OUTPUT-UNVERIFIED` markers); each lint warning that stays, with its line and reason; and each rule that you could not meet, with its line and reason. Never review your own draft in this context. Do not fix its findings in this run: they go into the report.
 
 ## 9. Stop and report
 

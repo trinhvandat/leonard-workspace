@@ -31,6 +31,7 @@ Follow the `/new-note` rules (`.claude/commands/new-note.md`):
 
 ## 3. Write the draft
 
+- Before you write any output block, check the local toolchain and its version (step 4), so you know whether each output block is real or `OUTPUT-UNVERIFIED`.
 - Write the post in the shape that `blog.md` gives: first person, a lead of 1–2 sentences before the first heading, one concrete thing followed through, the reason before the mechanism, and advanced level for examples and diagrams.
 - Define every technical term at its first use, with the term from `glossary.md`. Do not edit `glossary.md`. Note each general term that it lacks for the report.
 - For a diagram, use only the components in `diagrams.md`. When none fits, insert `{/* NEEDS-DIAGRAM(<kind>, #24): <what it must show> */}` at that spot. Never draw ASCII art or raw SVG.
@@ -54,7 +55,7 @@ npm run prose-lint -- content/notes/<slug>.mdx
 
 ## 6. Hand off to prose-reviewer
 
-Dispatch the `prose-reviewer` agent on `content/notes/<slug>.mdx`, and tell it the file is a blog post. Never review your own draft in this context. Do not fix its findings in this run: they go into the report.
+Dispatch the `prose-reviewer` agent on `content/notes/<slug>.mdx`, and give it: the post type (a blog post, explanation or how-to); the local toolchain result (so it expects the `OUTPUT-UNVERIFIED` markers); each lint warning that stays, with its line and reason; and each rule that you could not meet, with its line and reason. Never review your own draft in this context. Do not fix its findings in this run: they go into the report.
 
 ## 7. Stop and report
 
