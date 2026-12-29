@@ -40,6 +40,16 @@ describe("lintProse", () => {
       }
     }
   });
+
+  it("a key-terms table raises no findings", () => {
+    const src = [
+      "| Term | Plain meaning | Example |",
+      "|---|---|---|",
+      "| object | a value that holds data | a BankAccount |",
+      "A BankAccount holds a balance.",
+    ].join("\n");
+    expect(lintProse(src).findings).toEqual([]);
+  });
 });
 
 describe("formatReport", () => {

@@ -6,7 +6,8 @@ import type { LineKind, ProseLine } from "./types.ts";
  * can still point at the original file's line numbers.
  *
  * Non-prose constructs (frontmatter, fenced code, MDX/JSX elements,
- * `{/* ... *\/}` comments, `import`/`export` lines) become `kind: "blank"`.
+ * `{/* ... *\/}` comments, `import`/`export` lines, Markdown table rows)
+ * become `kind: "blank"`.
  * Markdown markers on heading/list/blockquote lines are stripped and the
  * remainder is trimmed; blockquotes have no dedicated `LineKind`, so a
  * stripped blockquote line is reported as `kind: "text"`.
@@ -198,6 +199,11 @@ export function extractProse(source: string): ProseLine[] {
     if (fenceChar) {
       out.push({ line: lineNo, text: "", kind: "blank" });
       fence = fenceChar;
+      continue;
+    }
+
+    if (trimmed.startsWith("|")) {
+      out.push({ line: lineNo, text: "", kind: "blank" });
       continue;
     }
 

@@ -79,4 +79,27 @@ describe("extractProse", () => {
   it("produces no text lines for the diagram section of how-the-garden-ships", () => {
     expect(extractProse(ARCH_FIXTURE).filter((l) => l.kind !== "blank")).toEqual([]);
   });
+
+  it("blanks markdown table rows", () => {
+    const src = [
+      "Before.",
+      "| Term | Plain meaning | Example |",
+      "|---|---|---|",
+      "| object | a value that holds data | a BankAccount |",
+      "After.",
+    ].join("\n");
+    expect(
+      extractProse(src)
+        .filter((l) => l.kind === "text")
+        .map((l) => [l.line, l.text]),
+    ).toEqual([
+      [1, "Before."],
+      [5, "After."],
+    ]);
+  });
+
+  it("keeps a pipe inside prose", () => {
+    const out = extractProse("Use a | b here.");
+    expect(out.filter((l) => l.kind === "text").map((l) => l.text)).toEqual(["Use a | b here."]);
+  });
 });
