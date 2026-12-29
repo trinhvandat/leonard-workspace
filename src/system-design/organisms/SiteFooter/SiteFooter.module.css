@@ -1,11 +1,10 @@
 .root {
-  border-top: 1px solid var(--border);
   margin-top: auto;
 }
 
 .inner {
-  padding-block: 28px;
-  padding-bottom: max(28px, env(safe-area-inset-bottom));
+  padding-block: 34px 48px;
+  padding-bottom: max(48px, env(safe-area-inset-bottom));
   text-align: center;
 }
 

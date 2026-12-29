@@ -22,9 +22,10 @@ describe("BacklinkList", () => {
     expect(alphaLink).toHaveAttribute("href", "/notes/alpha");
   });
 
-  it("variant='column' with no connections shows the seedling empty line", () => {
+  it("variant='column' with no connections shows only the seedling empty line", () => {
     render(<BacklinkList connected={[]} variant="column" />);
     expect(screen.getByText(/still a seedling/)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Connected notes" })).not.toBeInTheDocument();
   });
 
   it("variant='rail' renders a compact link per connected note", () => {

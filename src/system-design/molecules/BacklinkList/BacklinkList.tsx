@@ -28,10 +28,10 @@ const railArrow: Record<ConnectedNote["direction"], string> = {
 
 /**
  * Bidirectional connected notes — the prototype's in-column `.backlinks`
- * cards (with a "Connected notes" `.section-mini` header, or the seedling
- * empty line) and the compact rail `.sideconnect` list. Rail + empty renders
- * nothing (the rail's "Connected" sideblock only appears when there's
- * something to show).
+ * cards under a "Connected notes" `.section-mini` header (or, when empty,
+ * just the muted seedling line with no header) and the compact rail
+ * `.sideconnect` list. Rail + empty renders nothing (the rail's "Connected"
+ * sideblock only appears when there's something to show).
  */
 export function BacklinkList({ connected, variant = "column", className }: BacklinkListProps) {
   if (variant === "rail") {
@@ -51,31 +51,37 @@ export function BacklinkList({ connected, variant = "column", className }: Backl
     );
   }
 
+  const rootClass = [styles.root, className].filter(Boolean).join(" ");
+
+  if (connected.length === 0) {
+    return (
+      <div className={rootClass}>
+        <Text as="p" variant="mono" size="meta" className={styles.empty}>
+          No connected notes yet — this one’s still a seedling.
+        </Text>
+      </div>
+    );
+  }
+
   return (
-    <div className={[styles.root, className].filter(Boolean).join(" ")}>
+    <div className={rootClass}>
       <Text as="h2" variant="display" size="h3" className={styles.heading}>
         <Icon name="link" size={17} className={styles.icon} />
         Connected notes
       </Text>
 
-      {connected.length === 0 ? (
-        <Text as="p" variant="mono" size="meta" className={styles.empty}>
-          No connected notes yet — this one’s still a seedling.
-        </Text>
-      ) : (
-        <div className={styles.backlinks}>
-          {connected.map(({ direction, note }) => (
-            <Link
-              key={`${direction}-${note.slug}`}
-              href={`/notes/${note.slug}`}
-              className={styles.bl}
-            >
-              <span className={styles.dir}>{directionLabel[direction]}</span>
-              <span className={styles.ti}>{note.title}</span>
-            </Link>
-          ))}
-        </div>
-      )}
+      <div className={styles.backlinks}>
+        {connected.map(({ direction, note }) => (
+          <Link
+            key={`${direction}-${note.slug}`}
+            href={`/notes/${note.slug}`}
+            className={styles.bl}
+          >
+            <span className={styles.dir}>{directionLabel[direction]}</span>
+            <span className={styles.ti}>{note.title}</span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

@@ -80,6 +80,15 @@ Semantic `--type-size-*` / `--type-leading-*` steps components consume via the `
 | `quote` | `16.5px` | AsideExcerpt pull-quote (serif, body-sized) |
 | `meta` | `12px` | Mono/meta text |
 
+### Radius (`tokens/tokens.css`)
+
+| Token | Value | Used by |
+|---|---|---|
+| `--radius-tag` | `10px` | `Tag` (prototype `.tg`) |
+| `--radius-button` | `11px` | `Button`, `CopyButton` (prototype `.btn`, `.copybtn`) |
+
+Full pills (`999px` — filter chips, theme toggle, maturity badge) are not tokenized yet; that list is not exhaustive.
+
 ## Dark mode
 
 - Default to `prefers-color-scheme`.
