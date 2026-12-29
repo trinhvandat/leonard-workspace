@@ -56,4 +56,10 @@ describe("checkVagueStart", () => {
       'Name the subject: write "This <noun> …" instead of "This means".',
     );
   });
+
+  it("tells the writer to replace a bare It with its noun", () => {
+    expect(checkVagueStart(para("It means the loop stops."))[0].message).toBe(
+      'Name the subject: replace "It" with the noun it points to.',
+    );
+  });
 });

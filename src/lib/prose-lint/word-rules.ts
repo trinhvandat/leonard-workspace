@@ -176,11 +176,11 @@ export function checkVagueStart(paragraphs: Paragraph[]): Finding[] {
       const secondLower = second.toLowerCase();
       if (!VAGUE_START_VERBS.includes(secondLower)) continue;
 
-      findings.push({
-        line: sentence.line,
-        rule: "vague-start",
-        message: `Name the subject: write "${first} <noun> …" instead of "${first} ${second}".`,
-      });
+      const message =
+        firstLower === "it"
+          ? 'Name the subject: replace "It" with the noun it points to.'
+          : `Name the subject: write "${first} <noun> …" instead of "${first} ${second}".`;
+      findings.push({ line: sentence.line, rule: "vague-start", message });
     }
   }
 
