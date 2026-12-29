@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-button);
   padding: 11px 22px;
   font-family: var(--type-family-display);
   font-weight: 600;

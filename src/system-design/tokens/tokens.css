@@ -75,6 +75,10 @@
   --elevation-sm: var(--shadow-sm);
   --elevation-md: var(--shadow);
 
+  /* --- Radius (prototype .tg / .btn) --- */
+  --radius-tag: 10px;
+  --radius-button: 11px;
+
   /* --- Focus ring --- */
   --focus-ring-color: var(--coral);
   --focus-ring-width: 2px;

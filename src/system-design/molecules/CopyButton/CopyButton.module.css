@@ -7,7 +7,7 @@
   cursor: pointer;
   background: var(--surface-card);
   border: 1px solid var(--border-strong);
-  border-radius: 11px;
+  border-radius: var(--radius-button);
   padding: 10px 15px;
   color: var(--text-primary);
   box-shadow: var(--elevation-sm);
