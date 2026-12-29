@@ -54,7 +54,8 @@ These terms add to `glossary.md`. Use them with the same spelling and capitals e
 
 | Use | Not | Short definition |
 |:--|:--|:--|
-| **method** | function (Java has no function outside a class) | a named block of code that belongs to a class or an object. In Java, use "method" for every function |
+| **method** | function (Java has no function outside a class; use "method" for every function) | a named block of code that belongs to a class or an object |
+| **call** | invoke, fire, trigger | to make a method run |
 | **JDK (Java Development Kit)** | Java SDK | the tools that compile and run Java programs |
 | **JVM (Java Virtual Machine)** | Java runtime, interpreter | the program that runs compiled Java code |
 | **compile error** | syntax error (for every kind), build error | an error that Java reports before any line of the program runs |
@@ -65,7 +66,7 @@ These terms add to `glossary.md`. Use them with the same spelling and capitals e
 | **`null`** | nil, nothing, empty reference | the reference value that points to no object |
 | **constructor** | initializer, builder | the code that runs when `new` creates an object and gives its fields their first values |
 | **static member** | class member, global | a field or method that belongs to the class itself, not to one object |
-| **instance member** | object member, non-static member | a field or method that belongs to each object. Say "instance" only in "instance method" and "instance field"; say "object" everywhere else |
+| **instance member** | object member, non-static member (say "instance" only in "instance method" and "instance field"; say "object" everywhere else) | a field or method that belongs to each object |
 | **wrapper class** | boxed type, object version | a class that holds one primitive value as an object, such as `Integer` for `int` |
 | **interface** | protocol, contract | a type that lists methods that a class promises to have |
 | **record** | data class, struct | a class that holds fixed data; Java writes its constructor, accessor methods, `equals`, `hashCode` and `toString` for you |

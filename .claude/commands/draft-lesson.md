@@ -67,7 +67,7 @@ Write no `<details>` element, no quiz component and no `## Sources` heading. Als
 - Teach the target misconception in the three places that `course.md` names (and add the misconception callout at beginner level). Do not pick a different one or add a second one.
 - Grow the running example by the entry's step, and mark each new line `// NEW`.
 - Write each example in the course's `runnable` form and fence it with the course's `language`.
-- Define every term at its first use in the text, with the terms from `glossary.md` and the course file's `## Terms`. The key-terms table is a preview: it does not count as the first use. Do not edit `glossary.md`. Note each general term that it lacks for the report.
+- Define every term at its first use in the text, with the terms from `glossary.md` and the course file's `## Terms`. The key-terms table and the prerequisites sentence are a preview: they do not count as the first use. Do not edit `glossary.md`. Note each general term that it lacks for the report.
 - Put a `[n]` marker on every claim about a language rule, a version or an API, and list its URL (a page under the course's `doc_roots`) as the n-th entry of `citations` (`course.md` "Sources"). When you cannot find a claim in those docs, leave the claim out, and note it for the report.
 - Keep the prose inside the course's `lesson_words` band, counted with the command in `rubric.md` "Word count". When the lesson needs more, do not cut a part: propose a split in the report.
 - For a diagram, use only the components in `diagrams.md`. When none fits, insert `{/* NEEDS-DIAGRAM(<kind>, #24): <what it must show> */}` at that spot. Never draw ASCII art or raw SVG.

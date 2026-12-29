@@ -334,7 +334,7 @@ Dagstuhl 19281 (notional machines); Guo 2013 (Python Tutor); Hermans et al.
 
 ## Revision 2 (2026-12-29): lessons from chapter-forge
 
-Status: draft, awaiting approval.
+Status: approved 2026-12-29.
 
 ### Why
 

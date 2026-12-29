@@ -70,7 +70,7 @@ Key terms:
 Before this lesson, read [[<prerequisite-slug>]].
 ```
 
-When the syllabus entry's prerequisites are `none`, write one sentence that says the lesson needs no earlier lesson, and name any tool that the reader must install first.
+When the syllabus entry's prerequisites are `none`, write one sentence that says the lesson needs no earlier lesson, and name any tool that the reader must install first. Spell out the tool's acronym and point to the section that defines it; like the key-terms table, this sentence is a preview, not the first use.
 
 ### The closing parts
 
@@ -189,7 +189,7 @@ The parameter block holds these 11 parameters, by name:
 
 Below the parameters:
 
-- **`## Terms`:** course-specific glossary entries, in the same `| Use | Not | Short definition |` form as `glossary.md`. They add to the general terms. A course term may also say which of two general terms its language uses.
+- **`## Terms`:** course-specific glossary entries, in the same `| Use | Not | Short definition |` form as `glossary.md`. They add to the general terms. A course term may also say which of two general terms its language uses. A short definition is one phrase that fits inside brackets at first use; a usage note goes in the `Not` column, never in the definition.
 - **`## Misconceptions by level`:** the misconceptions for this language, grouped as beginner, intermediate and advanced. Each one says what the learner believes, what is true, and which lesson targets it.
 - **`## Syllabus`:** the single source for lesson order and level. Entries are in teaching order: all beginner entries first, then intermediate, then advanced. Each entry has: slug, title, level, the concept(s) it adds, what is out of scope, prerequisites (as syllabus slugs), the misconception it targets, and what it adds to the running example. The `Out of scope` cell names the topics that this lesson must not teach, because another lesson owns them. Each topic is followed by the slug of the lesson that owns it in brackets, or by "(not in this course)" when no lesson owns it.
 
