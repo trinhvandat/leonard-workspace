@@ -18,7 +18,7 @@ Every lesson has these eight parts, in this order:
 4. **`## Summary`:** 3–6 bullets. Each bullet states one point from the body in one sentence. A bullet adds no new fact, term or code.
 5. **`## Check yourself`:** 3–5 numbered questions (predict-the-output, spot-the-bug, short explain). Each question starts with `(Objective N)`, where N is the number of the objective that the question checks. Every objective has at least one question. At least one question revisits a concept from 2 or more lessons back in the syllabus, when the syllabus has 2 or more lessons before this one. That question still tags one objective of this lesson.
 6. **`## Answers`:** a separate section below `## Check yourself`, numbered to match the questions. Each answer gives the answer and one sentence that says why. Code output in an answer follows the same real-output rule as the body. This section is a fallback until [issue #24](https://github.com/trinhvandat/leonard-workspace/issues/24) adds a hidden-answer component. Until that component exists, never hide answers another way (no HTML `<details>`, no invented component).
-7. **`## Practice`:** 2–3 numbered tasks, from easy to harder, with task types from the level table (see "Levels"). Each task has a `Hint:` line: a paragraph inside the task's list item that starts with `Hint:` and gives one step toward the solution, not the solution. A practice task has no entry in `## Answers`, because the reader checks it by running their own code. So a task with one fixed answer, such as a Parsons-style reorder task, goes in `## Check yourself` instead. No `<details>` and no quiz component: those wait for issue #24.
+7. **`## Practice`:** 2–3 numbered tasks, from easy to harder, with task types from the level table (see "Levels"). Each task has a `Hint:` line: a paragraph inside the task's list item that starts with `Hint:` and gives one step toward the solution, not the solution. A practice task has no entry in `## Answers`, because the reader checks it by running their own code. So a task with one fixed answer, such as a Parsons-style reorder task, goes in `## Check yourself` instead. A `## Practice` task differs from the practice task at the end of each body section (`examples.md`). A section task changes one feature of that section's worked example. A `## Practice` task combines two or more concepts of the lesson, so it never repeats a section task. A section task needs no `Hint:` line, because the worked example right above it shows the way. Like a `## Practice` task, a section task has no entry in `## Answers`. No `<details>` and no quiz component: those wait for issue #24.
 8. **Footer:** `Previous: [[<previous-slug>]]` and `Next: [[<next-slug>]]`, each only when that lesson file exists (see "Chaining lessons"). When neither file exists, the footer is empty: write nothing, not even a heading.
 
 The frontmatter of a new lesson:
@@ -45,7 +45,7 @@ Use today's date for `planted` and `tended`. A concept topic is a short kebab-ca
 
 - **Situation:** 2–3 sentences about one moment in the running example that the lesson changes. Show the destination: say what the reader will build or fix. In the first lesson of a course, the situation introduces the running example. Do not open with a definition.
 - **Objectives:** the line `You will be able to:`, then a numbered list of 2–4 objectives. Each one starts with an observable verb (write, predict, trace, fix). The numbers are the `N` in the `(Objective N)` tags.
-- **Key-terms table:** the line `Key terms:`, then a table with the columns `| Term | Plain meaning | Example |` and 3–8 rows. Take the terms from `glossary.md` and the course file's `## Terms`, and put the term's short definition from there in the `Plain meaning` cell. Never write a different definition. The `Example` cell holds a short piece of code or a short phrase from this lesson. The table is a preview, not the first use: still bold and define each term at its first use in the body (`glossary.md`). prose-lint reads a table as one long sentence, so the table can give one `sentence-length` warning. Keep that one warning, and give this reason in your draft report.
+- **Key-terms table:** the line `Key terms:`, then a table with the columns `| Term | Plain meaning | Example |` and 3–8 rows. Take the terms from `glossary.md` and the course file's `## Terms`, and put the term's short definition from there in the `Plain meaning` cell. Never write a different definition. The `Example` cell holds a short piece of code or a short phrase from this lesson. The table is a preview, not the first use: still bold and define each term at its first use in the body (`glossary.md`).
 - **Prerequisites:** the prerequisites from the syllabus entry as `[[wiki-links]]`.
 
 An opening, as a model (replace the situation, the verbs, the terms and the concept):
@@ -97,13 +97,13 @@ A model of the closing parts (replace the content; keep the headings, the tags a
 
 ## Practice
 
-1. Change the worked example so that it prints the highest price instead of the total.
+1. Write a loop that adds only the prices above 100, and print that total.
 
-   Hint: keep the highest price so far in a variable, and compare each price with that variable.
+   Hint: put the line that adds a price to the total inside an `if` that compares the price with 100.
 
-2. Change the counter in the worked example so that it counts only the prices above 100.
+2. Write a program that prints both the total and the number of the prices above 100. Use one loop for both.
 
-   Hint: put the line that adds 1 to the counter inside an `if`, and compare the price with 100 there.
+   Hint: keep two variables, a total and a counter, and change both of them inside the same `if`.
 ```
 
 ## Length

@@ -30,6 +30,7 @@ In a course lesson, each section then has an optional Common error (see "Common 
 ## Worked example and practice
 
 - Each new concept gets **one fully worked example**, then **one practice task that differs in one feature**.
+- In a course lesson, this practice task ends its body section. It has no `Hint:` line and no entry in `## Answers`. The closing `## Practice` tasks are a different kind: they combine the lesson's concepts (`course.md`).
 - A beginner learns more from studying a full solution than from solving a problem from scratch (the worked-example effect). The practice task then checks that the idea transfers.
 - Change one thing only. If the worked example adds prices, the practice task can ask for the highest price. Keep the same data and the same steps.
 - How much help to give depends on the level: faded examples and reorder tasks at intermediate level, problem first at advanced level. `course.md` holds the level table. A blog post counts as advanced.
