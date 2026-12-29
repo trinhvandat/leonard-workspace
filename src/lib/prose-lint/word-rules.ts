@@ -179,7 +179,7 @@ export function checkVagueStart(paragraphs: Paragraph[]): Finding[] {
       findings.push({
         line: sentence.line,
         rule: "vague-start",
-        message: `Start with a noun: "${first} what…" instead of "${first} ${second}".`,
+        message: `Name the subject: write "${first} <noun> …" instead of "${first} ${second}".`,
       });
     }
   }

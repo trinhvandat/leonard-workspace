@@ -50,4 +50,10 @@ describe("checkVagueStart", () => {
     ]);
     expect(checkVagueStart(para("This method returns a value."))).toEqual([]);
   });
+
+  it("names the subject in the message, without rendering a verb as a noun", () => {
+    expect(checkVagueStart(para("This means the loop stops."))[0].message).toBe(
+      'Name the subject: write "This <noun> …" instead of "This means".',
+    );
+  });
 });
