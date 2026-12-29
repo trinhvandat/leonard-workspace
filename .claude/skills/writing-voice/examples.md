@@ -51,13 +51,13 @@ Do not explain the whole concept before the reader sees any code. Do not show co
 - **Full English identifiers:** `totalPrice`, not `tp`.
 - **Always show the real output** in its own block, right after the code.
 - **The code must compile and run.** Before you write output, check the local toolchain with the course's `toolchain_check` command and compare it with `version`. Then run every complete example with the `run` command and paste the real output.
-- If the toolchain is missing or the version is different, put this MDX comment above each output block and say so in your report:
+- If you cannot run the code (the toolchain is missing, or the version is different), write the output you expect from reading the code. Put this MDX comment directly above that output block, and list every unverified block in your draft report so it is run before publishing:
 
   ```mdx
   {/* OUTPUT-UNVERIFIED: <reason> */}
   ```
 
-- **Never invent output.** That rule also covers error messages, stack traces and timings. A guessed output that is wrong teaches the reader something false.
+- **Never present guessed output as real.** That rule also covers error messages, stack traces and timings. Expected output without the `OUTPUT-UNVERIFIED` marker looks real, and if it is wrong, it teaches the reader something false.
 
 A complete worked example, with its output:
 

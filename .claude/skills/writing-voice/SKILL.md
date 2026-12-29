@@ -21,7 +21,7 @@ Every blog post and course lesson in the garden uses this one voice, so the gard
 4. **Define every term at first use**, and use one term per concept, as `glossary.md` lists it.
 5. **Name the subject.** Use active voice and the simple present. Use the imperative for steps. Do not start a sentence with a bare "This is…" or "It means…".
 6. **Show, then explain.** Frame the concept in one sentence, show a worked example, then explain it by pointing back to its lines.
-7. **Never invent output.** Run the code and paste its real output. If you cannot run it, mark the output as unverified.
+7. **Never present guessed output as real.** Run the code and paste its real output. If you cannot run it (no toolchain, or a different version), write the output you expect from reading the code, put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above that output block, and list every unverified block in your draft report so it is run before publishing.
 8. **Never draw ASCII or SVG diagrams.** Use a design-system component, or leave a `NEEDS-DIAGRAM` marker.
 
 ## Person
@@ -56,6 +56,6 @@ npm run prose-lint -- content/notes/<slug>.mdx
 
 ## Never
 
-- Never invent output, versions or error messages.
+- Never present guessed output, versions or error messages as real.
 - Never draw ASCII art or raw SVG. Use the components in `diagrams.md`.
 - Never publish a draft. New pieces keep `draft: true` and `maturity: seedling`.
