@@ -44,6 +44,22 @@ const DIRTY = [
   "| a-first | weird-level | none | nothing (not in this course) | m1 |",
 ].join("\n");
 
+const NO_PREREQUISITES = [
+  "## Syllabus",
+  "",
+  "| Slug | Level | Out of scope | Target misconception |",
+  "|:--|:--|:--|:--|",
+  "| a-first | beginner | nothing (not in this course) | m1 |",
+  "",
+  "## Misconceptions by level",
+  "",
+  "### Beginner",
+  "",
+  "| Misconception | The learner believes | What is true | Lesson |",
+  "|:--|:--|:--|:--|",
+  "| **m1** | x | y | a-first |",
+].join("\n");
+
 describe("runCli", () => {
   it("returns 1 and prints file:line rule message for each problem", () => {
     const { d, out } = deps({ "courses/java.md": DIRTY });
@@ -75,5 +91,14 @@ describe("runCli", () => {
 
     expect(runCli(["missing.md"], d)).toBe(1);
     expect(err).toEqual(["syllabus-lint: cannot read missing.md"]);
+  });
+
+  it("fails a header that lost a column instead of passing its checks", () => {
+    const { d, out } = deps({ "courses/java.md": NO_PREREQUISITES });
+
+    expect(runCli(["courses/java.md"], d)).toBe(1);
+    expect(out).toEqual([
+      'courses/java.md:3 missing-column syllabus table header lacks the column(s) "Prerequisites"',
+    ]);
   });
 });

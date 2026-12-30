@@ -2,10 +2,24 @@ import type { CourseFile, Level, Problem, SyllabusEntry } from "./types.ts";
 
 const LEVELS: Level[] = ["beginner", "intermediate", "advanced"];
 
+/** The columns that the checks read; a header without one would turn its check off. */
+const REQUIRED_COLUMNS = ["Slug", "Level", "Prerequisites", "Out of scope", "Target misconception"];
+
 /** Runs every syllabus-lint rule over one parsed course file. */
 export function checkCourse(course: CourseFile): Problem[] {
-  const { entries, misconceptions, runForms, stages } = course;
+  const { entries, misconceptions, runForms, stages, syllabusTables } = course;
   const problems: Problem[] = [];
+
+  for (const table of syllabusTables) {
+    const missing = REQUIRED_COLUMNS.filter((name) => !table.columns.includes(name));
+    if (missing.length > 0) {
+      problems.push({
+        line: table.line,
+        rule: "missing-column",
+        message: `syllabus table header lacks the column(s) ${missing.map((m) => `"${m}"`).join(", ")}`,
+      });
+    }
+  }
 
   const bySlug = new Map<string, SyllabusEntry>();
   const orderBySlug = new Map<string, number>();
@@ -129,8 +143,9 @@ export function checkCourse(course: CourseFile): Problem[] {
     }
   });
 
+  // A lesson is in at most one form: remember the first form that lists it.
+  const formByLesson = new Map<string, string>();
   for (const form of runForms) {
-    const seen = new Set<string>();
     for (const lesson of form.lessons) {
       if (!bySlug.has(lesson)) {
         problems.push({
@@ -139,14 +154,19 @@ export function checkCourse(course: CourseFile): Problem[] {
           message: `run form "${form.name}" references unknown lesson "${lesson}"`,
         });
       }
-      if (seen.has(lesson)) {
+      const firstForm = formByLesson.get(lesson);
+      if (firstForm === undefined) {
+        formByLesson.set(lesson, form.name);
+      } else {
         problems.push({
           line: form.line,
           rule: "run-form-duplicate-lesson",
-          message: `run form "${form.name}" lists lesson "${lesson}" twice`,
+          message:
+            firstForm === form.name
+              ? `run form "${form.name}" lists lesson "${lesson}" twice`
+              : `lesson "${lesson}" is in run form "${firstForm}" and in run form "${form.name}"`,
         });
       }
-      seen.add(lesson);
     }
   }
 

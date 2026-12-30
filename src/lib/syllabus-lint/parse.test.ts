@@ -147,4 +147,33 @@ describe("parseCourseFile", () => {
       { name: "Fast track", lessons: ["a-first", "a-second"], line: 3 },
     ]);
   });
+
+  it("records each syllabus table header, even one that lacks a required column", () => {
+    const src = [
+      "## Syllabus",
+      "",
+      "### Stage 1 — Basics",
+      "",
+      "| Slug | Level | Prerequisites | Out of scope | Target misconception |",
+      "|:--|:--|:--|:--|:--|",
+      "| a-first | beginner | none | nothing (not in this course) | first misconception |",
+      "",
+      "### Stage 2 — More",
+      "",
+      "| Lesson | Level | Out of scope | Target misconception |",
+      "|:--|:--|:--|:--|",
+      "| a-second | beginner | nothing (not in this course) | second misconception |",
+    ].join("\n");
+
+    const course = parseCourseFile(src);
+
+    expect(course.syllabusTables).toEqual([
+      {
+        line: 5,
+        columns: ["Slug", "Level", "Prerequisites", "Out of scope", "Target misconception"],
+      },
+      { line: 11, columns: ["Lesson", "Level", "Out of scope", "Target misconception"] },
+    ]);
+    expect(course.entries.map((e: SyllabusEntry) => e.slug)).toEqual(["a-first"]);
+  });
 });

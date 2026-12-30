@@ -8,4 +8,5 @@ export type {
   RuleId,
   RunForm,
   SyllabusEntry,
+  SyllabusTable,
 } from "./types.ts";

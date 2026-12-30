@@ -38,12 +38,19 @@ export type RunForm = {
   line: number;
 };
 
+/** The header row of one `## Syllabus` table: its line and its column names. */
+export type SyllabusTable = {
+  line: number;
+  columns: string[];
+};
+
 /** The parsed contents of one course file. */
 export type CourseFile = {
   entries: SyllabusEntry[];
   misconceptions: MisconceptionRow[];
   runForms: RunForm[];
   stages: { number: number; line: number }[];
+  syllabusTables: SyllabusTable[];
 };
 
 /** Identifies which rule produced a `Problem`. */
@@ -60,7 +67,8 @@ export type RuleId =
   | "misconception-level"
   | "stage-order"
   | "run-form-unknown-lesson"
-  | "run-form-duplicate-lesson";
+  | "run-form-duplicate-lesson"
+  | "missing-column";
 
 /** A single problem found by `checkCourse`. */
 export type Problem = {

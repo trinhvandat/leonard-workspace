@@ -1,4 +1,11 @@
-import type { CourseFile, Level, MisconceptionRow, RunForm, SyllabusEntry } from "./types.ts";
+import type {
+  CourseFile,
+  Level,
+  MisconceptionRow,
+  RunForm,
+  SyllabusEntry,
+  SyllabusTable,
+} from "./types.ts";
 
 type Section = "syllabus" | "misconceptions" | "run-forms" | "other";
 
@@ -17,6 +24,7 @@ export function parseCourseFile(source: string): CourseFile {
   const misconceptions: MisconceptionRow[] = [];
   const runForms: RunForm[] = [];
   const stages: { number: number; line: number }[] = [];
+  const syllabusTables: SyllabusTable[] = [];
 
   let section: Section = "other";
   let stageNumber: number | null = null;
@@ -91,11 +99,15 @@ export function parseCourseFile(source: string): CourseFile {
     const cells = splitRow(trimmed);
 
     if (section === "syllabus") {
-      if (looksLikeHeader(cells, ["Slug", "Level"])) {
+      // A header is the row right above a separator row, whatever its column
+      // names, so a renamed or missing column is reported, not skipped.
+      if (isSeparatorRow((lines[i + 1] ?? "").trim())) {
         syllabusHeader = indexHeaders(cells);
+        syllabusTables.push({ line, columns: cells });
         continue;
       }
-      if (!syllabusHeader) continue;
+      // Without a Slug column the rows name no lesson; `missing-column` reports it.
+      if (!syllabusHeader || syllabusHeader["Slug"] === undefined) continue;
       entries.push(parseEntryRow(cells, syllabusHeader, stageNumber, line));
     } else if (section === "misconceptions") {
       if (looksLikeHeader(cells, ["Misconception", "Lesson"])) {
@@ -111,7 +123,7 @@ export function parseCourseFile(source: string): CourseFile {
 
   flushRunForm();
 
-  return { entries, misconceptions, runForms, stages };
+  return { entries, misconceptions, runForms, stages, syllabusTables };
 }
 
 /** Splits a table row on `|`, never on an escaped `\|`, and drops the outer empty cells. */
@@ -143,6 +155,7 @@ function splitRow(line: string): string[] {
 
 /** A markdown table separator row, e.g. `|:--|:--|`. */
 function isSeparatorRow(line: string): boolean {
+  if (!line.startsWith("|")) return false;
   const cells = splitRow(line);
   return cells.length > 0 && cells.every((c) => /^:?-+:?$/.test(c));
 }

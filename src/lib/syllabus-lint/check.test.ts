@@ -30,6 +30,12 @@ function baseCourse(): CourseFile {
     ],
     runForms: [{ name: "Fast", lessons: ["a-first", "a-second"], line: 30 }],
     stages: [],
+    syllabusTables: [
+      {
+        line: 9,
+        columns: ["Slug", "Level", "Prerequisites", "Out of scope", "Target misconception"],
+      },
+    ],
   };
 }
 
@@ -167,5 +173,44 @@ describe("checkCourse", () => {
     expect(checkCourse(course)).toContainEqual(
       expect.objectContaining({ rule: "run-form-duplicate-lesson", line: course.runForms[0].line }),
     );
+  });
+
+  it("run-form-duplicate-lesson (one lesson in two forms)", () => {
+    const course = baseCourse();
+    course.runForms = [
+      { name: "Fast", lessons: ["a-first", "a-second"], line: 30 },
+      { name: "Slow", lessons: ["a-first"], line: 35 },
+    ];
+
+    const problems = checkCourse(course).filter(
+      (p: Problem) => p.rule === "run-form-duplicate-lesson",
+    );
+    expect(problems).toEqual([
+      {
+        line: 35,
+        rule: "run-form-duplicate-lesson",
+        message: 'lesson "a-first" is in run form "Fast" and in run form "Slow"',
+      },
+    ]);
+  });
+
+  it("missing-column (once per table, naming every missing column)", () => {
+    const course = baseCourse();
+    course.syllabusTables = [
+      { line: 9, columns: ["Slug", "Level", "Target misconception"] },
+      {
+        line: 40,
+        columns: ["Slug", "Level", "Prerequisites", "Out of scope", "Target misconception"],
+      },
+    ];
+
+    const problems = checkCourse(course).filter((p: Problem) => p.rule === "missing-column");
+    expect(problems).toEqual([
+      {
+        line: 9,
+        rule: "missing-column",
+        message: 'syllabus table header lacks the column(s) "Prerequisites", "Out of scope"',
+      },
+    ]);
   });
 });
