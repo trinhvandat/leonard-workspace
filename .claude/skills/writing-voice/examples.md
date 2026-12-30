@@ -56,7 +56,7 @@ In a course lesson, each section then has an optional Common error (see "Common 
 - **Runnable:** each example is complete in the course's `runnable` form. If it is not complete, mark it clearly as a fragment of a named earlier file: "Add these lines to `<file name>` from [[<earlier-slug>]]."
 - **Short:** 25 lines or fewer, with one new concept per snippet. Leave out everything the lesson does not teach.
 - **Full English identifiers:** `totalPrice`, not `tp`.
-- **Always show the real output** in its own block, right after each complete example in the body and each code answer in `## Answers`. A `## Check yourself` question shows no output: its answer holds the output. A **code answer** is the answer to a `## Check yourself` question that shows complete code and asks what it prints or which message it gives; it holds the real output block. An answer that names a line, a fix or a rule has none. A question may quote one line of a real message as its subject, copied from a real run; that is not an output block.
+- **Always show the real output** in its own block, right after each complete example in the body and each code answer in `## Answers`: right after the code, or right after the `Input` block when there is one (a `text` block, below a plain line `Input:`, that holds the standard input which the course file's run form feeds the program). A `## Check yourself` question shows no output: its answer holds the output. A **code answer** is the answer to a `## Check yourself` question that shows complete code and asks what it prints or which message it gives; it holds the real output block. An answer that names a line, a fix or a rule has none. A question may quote one line of a real message as its subject, copied from a real run; that is not an output block.
 - **The code must compile and run.** Run every complete example and paste its real output. Use the first toolchain in this order that works:
   1. **Local:** run the course's `toolchain_check` and compare the version it prints with `version`. When they match, run each example with the `run` command.
   2. **Fallback:** when the local toolchain is missing or its version differs, run `toolchain_fallback_check` and compare its version with `version`. When they match, run each example with `toolchain_fallback`, from the folder that holds the example file.
@@ -68,6 +68,13 @@ In a course lesson, each section then has an optional Common error (see "Common 
   ```
 
 - **Never present guessed output as real.** That rule also covers error messages, stack traces and timings. Expected output without the `OUTPUT-UNVERIFIED` marker looks real, and if it is wrong, it teaches the reader something false.
+- **Output that varies between runs:** prefer output that is the same on every run. When the program's nature makes it vary (thread scheduling, timing, the current time or a hash code that the lesson must show), paste one real run. Put this MDX comment directly above the block, and say in the text that the reader's lines will differ:
+
+  ```mdx
+  {/* OUTPUT-VARIES: <what varies> */}
+  ```
+
+  The marker never replaces a run, and it never covers a line that is the same on every run.
 
 A complete worked example, with its output:
 

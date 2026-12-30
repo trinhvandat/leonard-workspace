@@ -151,9 +151,9 @@ The course file lists the common misconceptions of its language by level (`## Mi
 
 ## Chaining lessons
 
-The course file's `## Syllabus` is the only source for lesson order and level. Slugs carry no numbers, so the order can change without breaking a link or a slug.
+The course file's `## Syllabus` is the only source for lesson order and level. Slugs carry no numbers, so the order can change without breaking a link or a slug. The syllabus order is all stage tables read top to bottom.
 
-- A lesson's **neighbours** are the syllabus entries directly before and after it. Do not skip over a neighbour that has no file yet.
+- A lesson's **neighbours** are the syllabus entries directly before and after it, across stage headings when the syllabus groups entries into stages. Do not skip over a neighbour that has no file yet.
 - The footer is the last part of the lesson. Each link sits on its own line, with a blank line between them, so the lines do not join into one paragraph:
 
   ```mdx
@@ -169,7 +169,7 @@ The course file's `## Syllabus` is the only source for lesson order and level. S
 
 ## Course file format
 
-Each course is one file, `courses/<course>.md`. A new course is one new file and needs no change to this file or to any other harness file. The course file has a parameter block at the top, then three sections.
+Each course is one file, `courses/<course>.md`. A new course is one new file and needs no change to this file or to any other harness file. The course file has a parameter block at the top, then three sections, and an optional fourth.
 
 The parameter block holds these 11 parameters, by name:
 
@@ -191,7 +191,10 @@ Below the parameters:
 
 - **`## Terms`:** course-specific glossary entries, in the same `| Use | Not | Short definition |` form as `glossary.md`. They add to the general terms. A course term may also say which of two general terms its language uses. A short definition is one phrase that fits inside brackets at first use; a usage note goes in the `Not` column, never in the definition.
 - **`## Misconceptions by level`:** the misconceptions for this language, grouped as beginner, intermediate and advanced. Each one says what the learner believes, what is true, and which lesson targets it.
-- **`## Syllabus`:** the single source for lesson order and level. Entries are in teaching order: all beginner entries first, then intermediate, then advanced. Each entry has: slug, title, level, the concept(s) it adds, what is out of scope, prerequisites (as syllabus slugs), the misconception it targets, and what it adds to the running example. The `Out of scope` cell names the topics that this lesson must not teach, because another lesson owns them. Each topic is followed by the slug of the lesson that owns it in brackets, or by "(not in this course)" when no lesson owns it.
+- **`## Syllabus`:** the single source for lesson order and level. The entries are in teaching order. A course file may group them under `### Stage N — <name>` headings, numbered from 1, where each stage may follow an outside curriculum that the course file names. The level belongs to each entry; it controls the help a lesson gives, not its place, so the levels need not rise from stage to stage. Each entry has: slug, title, level, the concept(s) it adds, what is out of scope, prerequisites (as syllabus slugs), the misconception it targets, and what it adds to the running example. The `Out of scope` cell names the topics that this lesson must not teach, because another lesson owns them. Each topic is followed by the slug of the lesson that owns it in brackets, or by "(not in this course)" when no lesson owns it.
+- **`## Run forms` (optional):** named run commands for the lessons that cannot run with `run`. Each form is a `### <name>` heading, then the line ``Lessons: `<slug>`, …``, then its exact `setup` (optional), `run`, `fallback` and `teardown` (optional) commands. A form writes these commands in one `yaml` block with the keys `setup`, `run`, `fallback` and `teardown`; a value of more than one line is a YAML `|` block. A lesson is in at most one form. A lesson in no form uses `run` / `toolchain_fallback`. A form may state that its lessons feed fixed standard input from the lesson's `Input` block: a `text` block, below a plain line `Input:`, that comes right after the code and right before the output block. The form names the file that the block is saved in, byte for byte, in the example's own folder, and its commands read standard input from that file. That block is data, never a command: no part of it goes into a command line. The form also says what an example with no `Input` block reads (for example, empty standard input). A form may name a file-path comment: a comment on the first line of a code block that gives the path at which the block is saved. Consecutive code blocks that each start with that comment, with no other block between them, form one example.
+
+`npm run syllabus-lint` checks these rules.
 
 Slug rules for syllabus entries:
 

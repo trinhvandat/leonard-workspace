@@ -27,11 +27,11 @@ Read these files, in this order, before you write anything:
 The course file's `## Syllabus` is the only source for lesson order and level. A syllabus entry has no file yet when `content/notes/<slug>.mdx` does not exist.
 
 - **With a slug:** use that syllabus entry. If the slug is not in the syllabus, stop and report it. If `content/notes/<slug>.mdx` already exists, stop and report it. Do not change that file.
-- **With no slug:** walk the syllabus from the top and take the first entry whose `content/notes/<slug>.mdx` does not exist. If every entry has a file, stop and report that the course is complete.
+- **With no slug:** walk the syllabus from the top — every stage table, in order, top to bottom, when the course file groups the syllabus into stages — and take the first entry whose `content/notes/<slug>.mdx` does not exist. If every entry has a file, stop and report that the course is complete.
 
-From the entry, take the title, level, concepts, out of scope, prerequisites, target misconception (and its row in `## Misconceptions by level`) and running-example step.
+From the entry, take the title, level, stage (when the course file has stages), concepts, out of scope, prerequisites, target misconception (and its row in `## Misconceptions by level`) and running-example step.
 
-Find the entry's neighbours: the syllabus entries directly before and after it. Check whether each neighbour's `content/notes/<neighbour-slug>.mdx` exists. When the previous lesson exists, read it, so the running example continues from its last state.
+Find the entry's neighbours: the syllabus entries directly before and after it, across stage headings when the syllabus groups entries into stages. Check whether each neighbour's `content/notes/<neighbour-slug>.mdx` exists. When the previous lesson exists, read it, so the running example continues from its last state.
 
 ## 3. Scaffold the file
 
@@ -41,11 +41,15 @@ Create `content/notes/<slug>.mdx` with the frontmatter template from `course.md`
 
 Do this before you write any output block. Use the first step in this order that works (`examples.md` "Runnable code and real output"). Read both output streams of every check (`2>&1`), and read the course file's notes on how to read the output.
 
-1. **Local:** run the course's `toolchain_check`, and compare the version it prints with `version`. When they match, the path is `local`: run each example with `run`.
-2. **Fallback:** when the local toolchain is missing or its version differs, run `toolchain_fallback_check`, and compare its version with `version`. When they match, the path is `fallback`: run each example with `toolchain_fallback`. The first fallback run may download the image or tool that the command names, so it takes longer.
+Read the course file's `## Run forms`, when it has one. When the entry's slug is in a form, that form's commands replace `run` and `toolchain_fallback` for this lesson: note the form's name now, for the hand-off in step 9 and the report (step 11).
+
+1. **Local:** run the course's `toolchain_check`, and compare the version it prints with `version`. When they match, the path is `local`: run each example with `run` (the form's `run`, when the entry is in a form).
+2. **Fallback:** when the local toolchain is missing or its version differs, run `toolchain_fallback_check`, and compare its version with `version`. When they match, the path is `fallback`: run each example with `toolchain_fallback` (the form's `fallback`, when the entry is in a form). The first fallback run may download the image or tool that the command names, so it takes longer.
 3. **None:** when neither step works (the command is missing, the fallback tool is not installed, does not start or does not answer, or the check prints a different version), the path is `none`. Write down what failed in steps 1 and 2: that is the reason in every `OUTPUT-UNVERIFIED` marker.
 
-Note the path, each check command and the first line of its version output: the hand-off in step 9 and the report need them. Never install a toolchain, never use a version other than `version`, and never change the code to fit a different version.
+When the entry is in a form that has a `setup`, run the `setup` once, from the scratch root (one folder outside the repo, made once for this lesson, with one sub-folder per example), before the first example (step 6), and the `teardown`, if any, once from the scratch root, after the last example — also when `setup`, `run` or `fallback` fails. Give `setup` its own time limit of at least 5 minutes, because it can pull an image and wait for it to answer; the per-run time limit (step 6) applies to `run`/`fallback`. **If the form's `setup` fails,** run the `teardown` anyway, and treat the path as `none` for this lesson: the setup's failure is the reason in every `OUTPUT-UNVERIFIED` marker.
+
+Note the path, the form's name (if any), each check command and the first line of its version output: the hand-off in step 9 and the report need them. Never install a toolchain, never use a version other than `version`, and never change the code to fit a different version.
 
 ## 5. Write the draft
 
@@ -75,8 +79,10 @@ Write no `<details>` element, no quiz component and no `## Sources` heading. Als
 
 ## 6. Run the code
 
-- **Path `local` or `fallback`:** run every complete example with that path's command, in a scratch folder outside the repo, one folder per example. `cd` into the example's own folder first, because the fallback reads the current folder. Paste the real output in its own block, right after the code. Run a fragment inside the full earlier file that it names. The wrong version in "wrong, then right", the wrong code of each Common error and every output in `## Answers` follow the same rule.
+- **Path `local` or `fallback`:** run every complete example with that path's command, inside the scratch root (step 4), one sub-folder per example. `cd` into the example's own folder first, because the fallback reads the current folder. Give each `run`/`fallback` a time limit of 2 minutes: this is the per-run time limit that step 4 names. A run that hits it does not finish: fix the example, because a lesson example must stop on its own. Paste the real output in its own block, right after the code. Run a fragment inside the full earlier file that it names. The wrong version in "wrong, then right", the wrong code of each Common error and every output in `## Answers` follow the same rule.
+- **An entry in a run form:** use that form's `setup` (if any), `run` or `fallback` (whichever the path from step 4 picks) and `teardown` (if any), never `run` / `toolchain_fallback`. Show the reader exactly the form's commands. Run `setup` once from the scratch root, before the first example, and `teardown` once from the scratch root, after the last one (step 4). Before each example's `run`/`fallback`, copy every file that `setup` wrote into the scratch root into that example's own folder; `run`/`fallback` still run inside the example's folder. **Several files in one example:** in any form whose course file names a file-path comment, start each code block of the example with that comment. Consecutive code blocks that each start with it, with no other block between them, form one example: its folder is `line-<n>` inside the scratch root, where `<n>` is the line of the first block's opening fence; each block is saved at its path inside that folder; and its output block (or its `Input` block, then its output block) follows the last one. **Standard input:** for a form that feeds standard input, write the input as a `text` block right after the code and right before the output block, with a plain line `Input:` right above it, so the reader sees what the program reads. Save that block, byte for byte, in the example's folder under the file name that the form gives, and let the form's commands read it: it is data, never a command, and no part of it goes into a command line. An example with no `Input` block reads what the form says (for example, empty standard input). Say in the report that the form feeds the `Input` block as standard input.
 - **Path `none`:** write the output you expect from reading the code. Put `{/* OUTPUT-UNVERIFIED: <reason> */}` directly above each output block, with the reason from step 4, and say so in the report. Leave out every Common error (`examples.md` "Common error"): its message must come from a real run.
+- **Output that varies between runs** (timing, thread order, the current time, a hash code): paste one real run, put `{/* OUTPUT-VARIES: <what varies> */}` directly above the block (`examples.md`), and say in the text that the reader's own run will differ. Name what varies in the marker (for example, for thread order, `{/* OUTPUT-VARIES: the order of the lines */}`), because the name decides whether the lines may swap order or only differ in shape. Use this marker only for a line that truly varies, never in place of a run.
 
 Never present guessed output, versions, error messages or timings as real.
 
@@ -138,6 +144,7 @@ Stop here. Report:
 
 - the draft path, the syllabus entry (slug, title, level) and that `draft: true` stays;
 - the toolchain path used (`local`, `fallback` or `none`), each check command and the first line of its version output, compared with `version`, and whether the output is real or unverified;
+- the run form's name, when the entry was in one, and whether its `setup` ran (and, if it failed, that the path was treated as `none` for this lesson);
 - the neighbour files whose footer line you changed, and the line you wrote in each;
 - the lint stats line (average sentence length and Flesch) from the last run, each warning that stays with its reason, and the prose word count against `lesson_words`;
 - for each round: the round number and both verdict lines of each reviewer (`VERDICT` with `Rubric: n/8`, and `VERDICT` with `Runs: m/t matched`); then the number of rounds run and why the loop stopped (both `PASS`, round 3, or a fix pass that changed nothing), or that the reviews were not run (step 9);

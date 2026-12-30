@@ -38,6 +38,9 @@ jobs:
       - name: Generate content layer (velite --strict)
         run: npm run content
 
+      - name: syllabus-lint (course files under writing-voice/courses)
+        run: npm run syllabus-lint
+
       - name: design-lint (no raw colors / literal fonts outside tokens)
         run: npm run design-lint
 
