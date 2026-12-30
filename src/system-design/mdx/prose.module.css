@@ -40,7 +40,8 @@
   color: var(--text-primary);
 }
 
-.prose ul {
+.prose ul,
+.prose ol {
   margin: 0 0 20px;
   padding-left: 22px;
 }
@@ -78,6 +79,103 @@
   border: none;
   padding: 0;
   color: inherit;
+}
+
+/* GFM tables (lesson key-terms tables). No table in the prototype, so this
+   borrows the card language of `pre` and `Figure`: raised surface, hairline
+   border, 12px radius, and Figure's mono uppercase label for the header. */
+.prose table {
+  width: 100%;
+  margin: 6px 0 26px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: var(--surface-card);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.prose th {
+  padding: 10px 14px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--type-family-mono);
+  font-size: var(--type-size-meta);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.prose td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--text-secondary);
+}
+
+.prose tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* The first column names the term: read it first. */
+.prose td:first-child {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* A code sample in a cell stays on one line; prose cells wrap around it. */
+.prose td code {
+  white-space: nowrap;
+}
+
+/* On a phone three columns do not fit without breaking words, so each row
+   stacks into a small card: term, then meaning, then example. The header row
+   is hidden visually but stays for screen readers. */
+@media (max-width: 600px) {
+  .prose table,
+  .prose tbody,
+  .prose tr,
+  .prose td {
+    display: block;
+  }
+
+  .prose thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .prose tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .prose tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .prose td,
+  .prose tbody tr:last-child td {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .prose td + td {
+    margin-top: 4px;
+  }
+
+  .prose td code {
+    white-space: normal;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
 }
 
 /* Shiki emits its own <pre class="shiki ..."> with inline light styles and a
