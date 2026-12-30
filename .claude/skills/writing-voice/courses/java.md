@@ -30,6 +30,8 @@ doc_roots:
   - https://docs.oracle.com/javase/specs/                        # JLS: the language rules
   - https://docs.oracle.com/en/java/javase/25/language/          # Java Language Updates: when a feature arrived or became final
   - https://docs.oracle.com/en/java/javase/25/docs/               # Java 25 API and tool docs, including specs/man/java.html
+  - https://jdbc.postgresql.org/documentation/                   # stage 7 only: the PostgreSQL JDBC driver (connection URL, driver behaviour)
+  - https://www.postgresql.org/docs/                             # stage 7 only: the PostgreSQL manual (SQL)
 lesson_words: 1500–3500        # prose words per lesson, code left out
 ```
 
@@ -44,7 +46,9 @@ How to read the parameters:
 - **`toolchain_fallback_check`:** runs `java -version` in the `eclipse-temurin:25` image. Read both output streams, as for `toolchain_check`. On 2026-12-29 its first line was `openjdk version "25.0.5.1" 2026-11-17 LTS`. The first run downloads the image, so it takes longer.
 - **`toolchain_fallback`:** run the fallback from the folder that holds `Main.java`; `$PWD` is mounted as `/w`. So `cd` into the scratch folder of one example first, and give each example its own folder. The command prints the program's output, or the compiler's message for a compile error. The message goes to stderr, so read both output streams.
 - **No fallback:** when the `docker` command is missing, the Docker daemon does not answer, or the check prints a version other than 25, the fallback cannot verify the output either. Then follow `SKILL.md` rule 7: mark each output block with `{/* OUTPUT-UNVERIFIED: <reason> */}`, and name in the reason what failed (for example, `local java is 21.0.9; docker daemon not running`).
-- **`doc_roots`:** cite the page that states the rule, not the start page. Language rules come from the JLS (Java Language Specification) for Java SE 25, under `https://docs.oracle.com/javase/specs/jls/se25/html/`. When a feature arrived or became final, cite the Java Language Updates guide under `https://docs.oracle.com/en/java/javase/25/language/`; for example, compact source files became final in Java 25 per `https://docs.oracle.com/en/java/javase/25/language/java-language-changes-release.html`. What a class or method does comes from its page in the Java 25 API docs, and what the `java` launcher does comes from `https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html`. Cite docs.oracle.com pages, not openjdk.org JEP pages, because the review tools cannot read openjdk.org.
+- **`doc_roots`:** cite the page that states the rule, not the start page. Language rules come from the JLS (Java Language Specification) for Java SE 25, under `https://docs.oracle.com/javase/specs/jls/se25/html/`. When a feature arrived or became final, cite the Java Language Updates guide under `https://docs.oracle.com/en/java/javase/25/language/`; for example, compact source files became final in Java 25 per `https://docs.oracle.com/en/java/javase/25/language/java-language-changes-release.html`. What a class or method does comes from its page in the Java 25 API docs, and what the `java` launcher does comes from `https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html`. Cite docs.oracle.com pages, not openjdk.org JEP pages, because the review tools cannot read openjdk.org. The last two roots are for the stage 7 (JDBC) lessons only. JDBC API claims still cite the `java.sql` pages of the Java 25 API docs. The connection URL and what the driver does come from `https://jdbc.postgresql.org/documentation/`, for example `https://jdbc.postgresql.org/documentation/use/`. SQL claims come from the PostgreSQL manual, under `https://www.postgresql.org/docs/19/`. On 2026-12-30 the review tools could read both roots.
+- **Run forms:** a lesson listed in `## Run forms` runs with its form's commands, not with `run` and `toolchain_fallback`. Check the local `java` with `toolchain_check` first, as for every lesson; when it is not 25, use the form's `fallback`.
+- **Pinned versions (`jdbc-postgres`):** the database image is `postgres:19` and the driver is `org.postgresql:postgresql` 42.7.15. On 2026-12-30, 19 was the newest major of the `postgres` image on Docker Hub, and 42.7.15 was the newest driver release on Maven Central. Leonard edits both.
 - **`lesson_words`:** 1,500–3,500 words of prose per lesson, counted as `course.md` "Length" says.
 - **Amounts:** the running example stores money as whole numbers in an `int` (no cents). `double` never holds money in this course.
 
@@ -78,6 +82,81 @@ These terms add to `glossary.md`. Use them with the same spelling and capitals e
 | **virtual thread** | green thread, fiber, coroutine | a light thread that the JVM manages, so one program can run thousands of them |
 | **heap** | memory (for this idea), object store | the memory where objects live |
 | **stack frame** | call record, scope | the memory for one method call: its parameters and local variables |
+
+## Run forms
+
+The lessons below cannot run with `run`. Each form gives the exact commands, and a lesson shows the reader exactly these commands. Run every command from the example's own scratch folder, outside the repo, as for `toolchain_fallback`: `$PWD` is mounted as `/w`. Read both output streams. Use `run` when the local `java` is 25 (`toolchain_check`), and `fallback` otherwise. Run `setup` before `run` or `fallback`, and run `teardown` after them, also when they fail.
+
+### multi-file
+
+Lessons: `java-packages-and-imports`
+
+The example has several files. The first line of each code block is `// File: <path>`, and the file is saved at that path inside the scratch folder (for example `garden/bank/BankAccount.java`). `Main.java` sits at the top of the folder, and `java Main.java` finds the other files from their packages.
+
+```yaml
+run: java Main.java
+fallback: docker run --rm -v "$PWD":/w -w /w eclipse-temurin:25 java Main.java
+```
+
+### stdin
+
+Lessons: `java-io-streams`
+
+The program reads standard input. The lesson's `Input` block holds the text, and `<Input block>` in the commands stands for that text, with `\n` at the end of each line (for example `printf 'Alice\n'`). The `Input` block is data, never a command.
+
+```yaml
+run: printf '<Input block>' | java Main.java
+fallback: printf '<Input block>' | docker run --rm -i -v "$PWD":/w -w /w eclipse-temurin:25 java Main.java
+```
+
+### platform-env
+
+Lessons: `java-platform-environment`
+
+The program reads fixed command-line arguments (`Alice 100`), one system property (`bank.currency`) and one environment variable (`BANK_NAME`).
+
+```yaml
+run: BANK_NAME="Garden Bank" java -Dbank.currency=EUR Main.java Alice 100
+fallback: docker run --rm -e BANK_NAME="Garden Bank" -v "$PWD":/w -w /w eclipse-temurin:25 java -Dbank.currency=EUR Main.java Alice 100
+```
+
+### jdbc-postgres
+
+Lessons: `java-jdbc-basics`, `java-jdbc-transactions`
+
+The program connects to `jdbc:postgresql://localhost:55432/garden` as user `garden` with password `garden`. The database runs in the container `garden-course-pg`, from the pinned image `postgres:19`, on port 55432. The driver is one JAR, `postgresql-42.7.15.jar`, downloaded into the example's folder. Each example drops, creates and fills its own tables, so a second run prints the same lines. The fallback shares the network of the database container, so `localhost:55432` works there too. When `docker` is missing or the database does not start, mark the output blocks `OUTPUT-UNVERIFIED` with the reason.
+
+```yaml
+setup: |
+  docker run -d --rm --name garden-course-pg -e POSTGRES_DB=garden -e POSTGRES_USER=garden -e POSTGRES_PASSWORD=garden -p 55432:55432 postgres:19 -p 55432
+  until docker exec garden-course-pg pg_isready -U garden -d garden -p 55432; do sleep 1; done
+  curl -fsSLo postgresql-42.7.15.jar https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar
+run: java -cp postgresql-42.7.15.jar Main.java
+fallback: docker run --rm --network container:garden-course-pg -v "$PWD":/w -w /w eclipse-temurin:25 java -cp postgresql-42.7.15.jar Main.java
+teardown: docker stop garden-course-pg
+```
+
+### jar
+
+Lessons: `java-jar-files`
+
+The example is one `Main.java`. The commands compile it into `out`, pack `out` into `bank.jar` with `Main` as the main class, and run the JAR.
+
+```yaml
+run: javac -d out Main.java && jar --create --file bank.jar --main-class Main -C out . && java -jar bank.jar
+fallback: docker run --rm -v "$PWD":/w -w /w eclipse-temurin:25 sh -c 'javac -d out Main.java && jar --create --file bank.jar --main-class Main -C out . && java -jar bank.jar'
+```
+
+### jlink
+
+Lessons: `java-modules-and-jlink`
+
+The example is the module `garden.bank`. As in `multi-file`, the first line of each code block is `// File: <path>`: `src/garden.bank/module-info.java` and `src/garden.bank/garden/bank/Main.java`. The commands compile the module into `out`, build a small runtime in `runtime` with a `bank` launcher, and run it. Use a fresh folder for each run: `jlink` stops with `Error: directory already exists: runtime` when `runtime` is there. The lesson explains `jpackage` with no runnable example, because its output needs platform packaging tools.
+
+```yaml
+run: javac -d out --module-source-path src -m garden.bank && jlink --module-path out --add-modules garden.bank --output runtime --launcher bank=garden.bank/garden.bank.Main && runtime/bin/bank
+fallback: docker run --rm -v "$PWD":/w -w /w eclipse-temurin:25 sh -c 'javac -d out --module-source-path src -m garden.bank && jlink --module-path out --add-modules garden.bank --output runtime --launcher bank=garden.bank/garden.bank.Main && runtime/bin/bank'
+```
 
 ## Misconceptions by level
 
