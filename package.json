@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "design-lint": "node scripts/design-lint.mjs",
+    "prose-lint": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/prose-lint.mjs",
     "guard": "node scripts/structural-guard.mjs",
     "verify": "npm run content && npm run design-lint && npm run lint && npm run typecheck && npm run test:coverage && npm run guard && npm run build"
   },
