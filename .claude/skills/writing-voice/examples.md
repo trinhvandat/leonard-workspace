@@ -68,6 +68,13 @@ In a course lesson, each section then has an optional Common error (see "Common 
   ```
 
 - **Never present guessed output as real.** That rule also covers error messages, stack traces and timings. Expected output without the `OUTPUT-UNVERIFIED` marker looks real, and if it is wrong, it teaches the reader something false.
+- **Output that varies between runs:** prefer output that is the same on every run. When the program's nature makes it vary (thread scheduling, timing, the current time or a hash code that the lesson must show), paste one real run. Put this MDX comment directly above the block, and say in the text that the reader's lines will differ:
+
+  ```mdx
+  {/* OUTPUT-VARIES: <what varies> */}
+  ```
+
+  The marker never replaces a run, and it never covers a line that is the same on every run.
 
 A complete worked example, with its output:
 
