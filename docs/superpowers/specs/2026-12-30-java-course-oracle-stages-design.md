@@ -216,3 +216,18 @@ Leonard picked **PostgreSQL** (his production stack) over an in-memory H2.
 - **Same output every run:** each example creates its own tables from scratch (drop, then create and fill), so a second run prints the same lines.
 - **When Docker is missing or the database does not start:** the output blocks get `OUTPUT-UNVERIFIED` with the reason, as for every other lesson.
 - **Sources:** JDBC API claims cite the `java.sql` pages of the Java 25 API docs. Stage 7 adds two doc roots, used only by its lessons: the PostgreSQL JDBC driver docs (`https://jdbc.postgresql.org/documentation/`) for the connection URL and driver behaviour, and the PostgreSQL manual (`https://www.postgresql.org/docs/`) for SQL. The builder checks that `fact-checker` can read both; if not, those claims are left out, per `course.md` "Sources".
+
+## Addendum (2026-12-30): Stage 1 split into 4 lessons
+
+Leonard wants Stage 1 to follow the 4 lessons of Oracle's "Getting Started" trail, so the one merged `java-first-program` entry of D4 becomes four entries. D4 above stays as the record of the earlier decision.
+
+| Slug | Oracle | Level |
+|:--|:--|:--|
+| java-setup-jdk (new) | The Java Technology Phenomenon | beginner |
+| java-first-program (split) | The "Hello World!" Application | beginner |
+| java-closer-look (new) | A Closer Look at the "Hello World!" Application | beginner |
+| java-common-problems (new) | Common Problems (and Their Solutions) | beginner |
+
+`java-setup-jdk` has no Java code; it runs with the new `jdk-check` run form. The **compile before run** misconception moves to `java-common-problems`, and `java-variables-and-types` now needs `java-common-problems`. The drafted `content/notes/java-first-program.mdx` still teaches compile errors, so it is redrafted against the new entry.
+
+Total: 4 + 28 + 7 + 6 + 2 + 1 + 2 + 2 + 2 = **54 lessons**.
