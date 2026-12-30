@@ -115,7 +115,7 @@ These terms add to `glossary.md`. Use them with the same spelling and capitals e
 
 ## Run forms
 
-The lessons below cannot run with `run`. Each form gives the exact commands, and a lesson shows the reader exactly these commands. Run every command from the example's own scratch folder, outside the repo, as for `toolchain_fallback`: `$PWD` is mounted as `/w`. Read both output streams. Use `run` when the local `java` is 25 (`toolchain_check`), and `fallback` otherwise. Run `setup` before `run` or `fallback`, and run `teardown` after them, also when `setup`, `run` or `fallback` fails.
+The lessons below cannot run with `run`. Each form gives the exact commands, and a lesson shows the reader exactly these commands. Run `run`/`fallback` from the example's own scratch folder, outside the repo, as for `toolchain_fallback`: `$PWD` is mounted as `/w`. Read both output streams. Use `run` when the local `java` is 25 (`toolchain_check`), and `fallback` otherwise. Run `setup` once, from the scratch root, before the first example, and `teardown` once, from the scratch root, after the last — also when `setup`, `run` or `fallback` fails — and copy any file `setup` wrote (such as a downloaded driver JAR) into each example's own folder before running it there.
 
 ### multi-file
 
