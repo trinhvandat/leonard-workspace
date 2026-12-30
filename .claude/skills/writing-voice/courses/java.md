@@ -85,7 +85,7 @@ These terms add to `glossary.md`. Use them with the same spelling and capitals e
 
 ## Run forms
 
-The lessons below cannot run with `run`. Each form gives the exact commands, and a lesson shows the reader exactly these commands. Run every command from the example's own scratch folder, outside the repo, as for `toolchain_fallback`: `$PWD` is mounted as `/w`. Read both output streams. Use `run` when the local `java` is 25 (`toolchain_check`), and `fallback` otherwise. Run `setup` before `run` or `fallback`, and run `teardown` after them, also when they fail.
+The lessons below cannot run with `run`. Each form gives the exact commands, and a lesson shows the reader exactly these commands. Run every command from the example's own scratch folder, outside the repo, as for `toolchain_fallback`: `$PWD` is mounted as `/w`. Read both output streams. Use `run` when the local `java` is 25 (`toolchain_check`), and `fallback` otherwise. Run `setup` before `run` or `fallback`, and run `teardown` after them, also when `setup`, `run` or `fallback` fails.
 
 ### multi-file
 
@@ -124,12 +124,12 @@ fallback: docker run --rm -e BANK_NAME="Garden Bank" -v "$PWD":/w -w /w eclipse-
 
 Lessons: `java-jdbc-basics`, `java-jdbc-transactions`
 
-The program connects to `jdbc:postgresql://localhost:55432/garden` as user `garden` with password `garden`. The database runs in the container `garden-course-pg`, from the pinned image `postgres:19`, on port 55432. The driver is one JAR, `postgresql-42.7.15.jar`, downloaded into the example's folder. Each example drops, creates and fills its own tables, so a second run prints the same lines. The fallback shares the network of the database container, so `localhost:55432` works there too. When `docker` is missing or the database does not start, mark the output blocks `OUTPUT-UNVERIFIED` with the reason.
+The program connects to `jdbc:postgresql://localhost:55432/garden` as user `garden` with password `garden`. The database runs in the container `garden-course-pg`, from the pinned image `postgres:19`, on port 55432. The driver is one JAR, `postgresql-42.7.15.jar`, downloaded into the example's folder. Each example drops, creates and fills its own tables, so a second run prints the same lines. The fallback shares the network of the database container, so `localhost:55432` works there too. The setup waits at most 60 seconds for the database and then exits with a non-zero status. When `docker` is missing, the database does not start, or `setup` fails for any other reason, run `teardown` anyway, and mark the output blocks `OUTPUT-UNVERIFIED` with the reason.
 
 ```yaml
 setup: |
   docker run -d --rm --name garden-course-pg -e POSTGRES_DB=garden -e POSTGRES_USER=garden -e POSTGRES_PASSWORD=garden -p 55432:55432 postgres:19 -p 55432
-  until docker exec garden-course-pg pg_isready -U garden -d garden -p 55432; do sleep 1; done
+  i=0; until docker exec garden-course-pg pg_isready -U garden -d garden -p 55432; do i=$((i+1)); [ $i -ge 60 ] && exit 1; sleep 1; done
   curl -fsSLo postgresql-42.7.15.jar https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar
 run: java -cp postgresql-42.7.15.jar Main.java
 fallback: docker run --rm --network container:garden-course-pg -v "$PWD":/w -w /w eclipse-temurin:25 java -cp postgresql-42.7.15.jar Main.java
