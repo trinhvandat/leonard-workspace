@@ -1,0 +1,333 @@
+---
+title: 'A closer look at your first program'
+slug: java-closer-look
+maturity: seedling
+topics: [java-course, java-program-structure]
+planted: '2026-12-30'
+tended: '2026-12-30'
+confidence: low
+citations:
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.5'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.7'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.8'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12'
+  - 'https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IO.html'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.3'
+  - 'https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#using-source-file-mode-to-launch-source-code-programs'
+draft: true
+---
+
+The file `Main.java` from [[java-first-program]] shows the name of Garden Bank and a welcome line. Now we add notes to the file that name each of its parts, and new code that shows the opening hours of the bank. The first version of that new code never shows the hours, and you will see why.
+
+You will be able to:
+
+1. write `//` and `/* */` comments in a source file.
+2. label the parts of `Main.java`: the main method, its block, its statements, its string literals and its calls.
+3. write a second method and call it from `main`.
+4. trace what `java Main.java` does: it compiles the file into memory, then runs `main`.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| method | a named block of code that belongs to a class or an object | `void printOpeningHours()` |
+| main method | the method where a program starts to run | `void main()` |
+| statement | one complete step in a program | `IO.println("Garden Bank");` |
+| string | a value that holds a sequence of characters | `"Open from 9 to 17."` |
+| call | to make a method run | `printOpeningHours();` |
+| compile | to check source code and turn it into a form that the computer can run | `java Main.java` compiles the file first |
+| source file | a file that holds source code | `Main.java` |
+
+Before this lesson, read [[java-first-program]].
+
+## Comments with // and /* */
+
+The file `Main.java` is a **source file** (a file that holds source code). **Source code** is the text of a program, as you write it. A **comment** is text in a source file that Java ignores, so you can write notes for the people who read the code [1]. Comments help you name the parts of a program. Java has two kinds of comments [1].
+
+Now we add comments to `Main.java`. Open the file in your editor, and change it so that it holds these lines:
+
+```java
+/* Garden Bank: a program that prints the lines // NEW
+   that a new customer sees first. */ // NEW
+
+// The main method. Its block runs from { to }. // NEW
+void main() {
+    // 1. Print
+    // The statements of main, in the order they run. // NEW
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+}
+```
+
+Save the file, and run it in a **terminal** (the window where you type commands) with `java Main.java`, as in [[java-first-program]]. To **run** a program means to start a program and let it do its work. To **print** means to show text as the program runs. The **output** (the text that a program prints) is the same as before:
+
+```text
+Garden Bank
+Welcome, new customer.
+```
+
+The output has not changed, because Java ignores every comment [1]. To **compile** means to check source code and turn it into a form that the computer can run. Java ignores the comments when it compiles the source code. The last section of this lesson explains when the compile step happens.
+
+A `/* */` comment starts with `/*` and ends with `*/`, and the text between them can cover several lines [1]. Lines 1 and 2 hold one `/* */` comment. Put a comment of that kind above `main`, to say what the whole program does.
+
+A `//` comment starts with `//` and ends at the end of the same line [1]. Lines 4, 6 and 7 hold `//` comments. Line 4 and line 7 name parts of the program. The next sections explain each of these parts.
+
+In this course, `// NEW` marks the lines that a lesson adds to the Garden Bank program. On line 1, the text `// NEW` sits inside the `/* */` comment. Inside a `/* */` comment, `//` has no special meaning, so `// NEW` is part of that comment [1]. On line 2, `// NEW` comes after `*/`, so a new `//` comment starts there. On line 4, the second `//` is part of the first comment, because that comment runs to the end of the line [1].
+
+Your task: change the `/* */` comment on lines 1 and 2 into two `//` comments, one on each line. Run the file again, and check that the output has not changed.
+
+## The main method and its block
+
+Every program needs a place to start. In `Main.java`, that place is the line `void main() {`.
+
+```java
+void main() {
+    // 1. Print
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    IO.println("Your account is ready.");
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+Your account is ready.
+```
+
+The file holds one **method** (a named block of code that belongs to a class or an object). A later lesson explains classes and objects. The name of the method is `main`. The **main method** is the method where a program starts to run [2].
+
+Line 1, `void main() {`, starts the main method. A **value** is a single piece of data, such as a number or a piece of text. The word `void` says that the method sends back no value [3]. The round brackets after `main` are empty. A later lesson explains what can go between them.
+
+A **block** is a group of statements between the curly brackets `{` and `}` [4]. A **statement** is one complete step in a program. The block of `main` starts with the `{` at the end of line 1 and ends with the `}` on line 6. The block of a method holds the work of that method [5].
+
+The program starts in `main`, and Java runs the statements of its block in order, from the first to the last [4]. So line 3 prints first, and line 5 prints last. The four spaces at the start of lines 2 to 5 show the reader which lines sit inside the block.
+
+Your task: add a statement between line 2 and line 3. The new statement prints the text `Hello`. Before you run the file, write down the four lines of output that you expect.
+
+## Statements, string literals and calls
+
+Each line inside the block of `main`, except the comment, is one statement. The next example shows three statements. Each statement has three parts: the name of a method, round brackets with some text inside, and a semicolon.
+
+```java
+void main() {
+    // 1. Print
+    IO.println("Garden Bank");
+    IO.println("");
+    IO.println("Account number: 1001");
+}
+```
+
+```text
+Garden Bank
+
+Account number: 1001
+```
+
+To **call** a method means to make a method run. The code `IO.println("Garden Bank")` is a call: the name of the method, then round brackets [7]. The call runs the method `IO.println`. That method prints the text between the round brackets, and then it ends the line [8].
+
+Lines 3, 4 and 5 each hold one statement, and each statement ends with a semicolon, `;`. A method call followed by `;` makes a statement [6]. So the semicolon marks the end of each step.
+
+A **string** is a value that holds a sequence of characters. On line 3, the text `"Garden Bank"` is a **string literal**: a string that you write in the source code between double quotes [9]. The double quotes mark the start and the end of the string. They are not part of the output.
+
+Line 4 holds `""`, a string literal with no characters [9]. The call on line 4 prints no text before the end of the line, so the second line of the output is empty.
+
+Line 5 holds `"Account number: 1001"`. The digits are characters inside the string literal, in the same way as the letters. A later lesson explains numbers that a program can compute with.
+
+Your task: change line 4 from `IO.println("");` to `IO.println();`. Predict whether the output changes, and then run the file.
+
+## A second method that main calls
+
+A program can have more than one method. A second method gives a name to a group of statements, such as the statements that print the opening hours.
+
+Now we write the method `printOpeningHours` above `main` in `Main.java`. Here is the first version. What will it print? Decide before you read on: does the output show `Open from 9 to 17.`?
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Print
+    // The statements of main, in the order they run.
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+} // ❌ compiles, but wrong
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+```
+
+The output has only two lines, and the opening hours are missing. The cause: no statement calls `printOpeningHours`, and a method runs only when a statement calls it [10]. The program starts in `main` [2], and the block of `main` ends on line 15 after two statements.
+
+The fixed version adds one line to `Main.java`, marked `// NEW`. Line 15 now holds the call `printOpeningHours();`, as the last statement of `main`.
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Print
+    // The statements of main, in the order they run.
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    printOpeningHours(); // NEW
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+```
+
+Line 5 starts the new method in the same way that line 10 starts `main`. The new method has its own block, from line 5 to line 7, with one statement. Line 15 calls the method: the name of the method, empty round brackets and a semicolon [7]. A later lesson explains what can go between those round brackets.
+
+> **Common mistake:** you may think that the program runs from the first line of the file, so a method above `main` runs by itself. In fact, the program starts in `main`, and another method runs only when a statement calls it.
+
+The table follows the fixed version, one statement at a time.
+
+<Figure title="the fixed version, statement by statement" caption="The program starts in main, and printOpeningHours runs only at step 3, when main calls it.">
+
+| Step | Method that runs | Statement | Line of output |
+|---|---|---|---|
+| 1 | `main` | `IO.println("Garden Bank");` | `Garden Bank` |
+| 2 | `main` | `IO.println("Welcome, new customer.");` | `Welcome, new customer.` |
+| 3 | `main` | `printOpeningHours();` | none yet: `printOpeningHours` starts |
+| 4 | `printOpeningHours` | `IO.println("Open from 9 to 17.");` | `Open from 9 to 17.` |
+
+</Figure>
+
+The method `printOpeningHours` sits on lines 5 to 7, above `main`. Its line of output still comes last, because the call on line 15 is the last statement of `main`. The order of the calls decides the order of the output, and the order of the methods in the file does not. The methods of a file like `Main.java` can come in any order [11].
+
+Your task: move the call `printOpeningHours();` so that it becomes the first statement of `main`. Predict the order of the three lines, and then run the file.
+
+## What java Main.java does
+
+You typed `java Main.java` several times in this lesson. The command does two things, one after the other. Run the new `Main.java` from the last section once more:
+
+```bash
+java Main.java
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+```
+
+<FlowDiagram
+  title="what java Main.java does"
+  caption="The java command compiles the file first, and then the program starts in main."
+  animate={false}
+  steps={[
+    { label: 'read', sub: 'the file Main.java' },
+    { label: 'compile', sub: 'into memory', tone: 'highlight' },
+    { label: 'start', sub: 'in void main()' },
+    { label: 'run', sub: 'the statements of main, in order' },
+  ]}
+/>
+
+First, the `java` command compiles the source file into memory [12]. While Java compiles the file, it ignores the comments [1]. Then the program starts in the main method [2], and the statements of its block run in order [4]. The call `printOpeningHours();` makes the block of `printOpeningHours` run.
+
+The command compiles the file again each time you run it [12]. So a change that you save in the editor shows in the next run. A later lesson shows what happens when Java finds a mistake while it compiles the file.
+
+The diagram has no step for `printOpeningHours` on its own. The method is not a place where the program starts. The method runs inside the last step, when a statement of `main` calls it.
+
+Your task: move the whole method `printOpeningHours`, from line 4 to line 7, below the `}` that ends `main`. Run the file again, and compare the output with the output above.
+
+## Summary
+
+- Java ignores every comment, both a `//` comment to the end of its line and a `/* */` comment over several lines.
+- The main method `void main()` holds a block from `{` to `}`, and the program starts there.
+- Each statement in a block ends with `;`, and the statements of a block run in order.
+- A string literal is text between double quotes, and the quotes do not appear in the output.
+- A second method runs only when a statement calls it, for example `printOpeningHours();`.
+- The command `java Main.java` first compiles the file into memory, and then the program starts in `main`.
+
+## Check yourself
+
+1. (Objective 1) What does this program print? Decide before you look at the answer.
+
+   ```java
+   void main() {
+       // IO.println("Closed today.");
+       IO.println("Garden Bank"); // the name of the bank
+       /* IO.println("Open on Sunday."); */
+       IO.println("Call 555 0100 // 24 hours");
+   }
+   ```
+
+2. (Objective 2) Look at the statement `IO.println("Open from 9 to 17.");`. Name its string literal, the method that it calls and the mark that ends the statement.
+3. (Objective 3) Lan wants the program to print `Garden Bank` and then `Open from 9 to 17.` Find the bug in Lan's program.
+
+   ```java
+   void printOpeningHours() {
+       IO.println("Open from 9 to 17.");
+   }
+
+   void main() {
+       IO.println("Garden Bank");
+   }
+   ```
+
+4. (Objective 4) Put these four steps of `java Main.java` in the right order, for the new `Main.java`.
+
+   - (a) `printOpeningHours` prints its line.
+   - (b) The program starts in `main`.
+   - (c) Java compiles the file into memory.
+   - (d) `main` prints `Garden Bank`.
+
+5. (Objective 4) In [[java-setup-jdk]], the command `java -version 2>/dev/null` printed nothing. The part `2>/dev/null` hides **standard error** (a second output of a program, for error messages and notes; the terminal shows it too). The method `IO.println` writes to **standard output** (the normal output of a program, which the terminal shows). Do the three lines of the new `Main.java` still appear when you type `java Main.java 2>/dev/null`? Say why.
+
+## Answers
+
+1. The program prints two lines:
+
+   ```text
+   Garden Bank
+   Call 555 0100 // 24 hours
+   ```
+
+   Lines 2 and 4 are comments, so Java ignores them, and `//` inside a string literal is part of the text, not a comment [1].
+
+2. The string literal is `"Open from 9 to 17."`, the method is `IO.println`, and the semicolon `;` ends the statement. A method call followed by `;` makes a statement [6].
+3. The method `main` never calls `printOpeningHours`, so that method never runs, and the output is only `Garden Bank`. A method runs only when a statement calls it [10]. The fix is to add `printOpeningHours();` as the last statement of `main`.
+4. The order is (c), (b), (d), (a). The command compiles the file first [12], the program starts in `main` [2], and `printOpeningHours` runs only when the last statement of `main` calls it.
+5. Yes, all three lines still appear. The method `IO.println` writes to standard output [8], and `2>/dev/null` hides only standard error.
+
+## Practice
+
+1. Add a method `void printAddress()` to `Main.java`, which prints `12 Garden Street.` Put a `//` comment above the method that says what it prints. Call the method from `main`, after `printOpeningHours();`.
+
+   Hint: copy the shape of `printOpeningHours`: `void`, the name, empty round brackets and a block with one statement.
+
+2. Write a method `void printWelcome()` that holds the two statements that print `Garden Bank` and `Welcome, new customer.` Then change `main` so that its block holds only calls. The output must stay the same three lines, in the same order.
+
+   Hint: move the two statements into the block of the new method, and put the call `printWelcome();` where they were.
+
+3. In `main`, put `/*` before the statement `printOpeningHours();` and `*/` after it. Predict the output, and then run the file. Explain which line of the output goes away, and why.
+
+   Hint: write down the statements of `main` that are left when Java ignores the comment.
+
+Previous: [[java-first-program]]
+
+Next: [[java-common-problems]]

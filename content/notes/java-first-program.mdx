@@ -1,0 +1,308 @@
+---
+title: 'Your first Java program'
+slug: java-first-program
+maturity: seedling
+topics: [java-course, compact-source-files]
+planted: '2026-12-30'
+tended: '2026-12-30'
+confidence: low
+citations:
+  - 'https://docs.oracle.com/en/java/javase/25/language/java-language-changes-release.html'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.3'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4'
+  - 'https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IO.html'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.2'
+  - 'https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#using-source-file-mode-to-launch-source-code-programs'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.5'
+draft: true
+---
+
+Your computer now runs Java 25, and `java -version` shows 25 as its first number. Now we write the first lines of the Garden Bank program: a file that shows the bank's name and a welcome for a new customer. On the way, you will see why two lines of code can put all their text on one line of the screen.
+
+You will be able to:
+
+1. write a compact source file with a `void main()` method.
+2. write `IO.println` calls that print lines in the order that you choose, with an empty line where you want one.
+3. predict whether the text of `IO.print` and `IO.println` calls appears on one line or on several lines.
+4. run a source file with `java Main.java` in a terminal.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| compact source file | a source file whose methods are not inside a class declaration; Java puts them in a class for you | `Main.java` with only `void main() { … }` |
+| main method | the method where a program starts to run | `void main()` |
+| method | a named block of code that belongs to a class or an object | `IO.println` |
+| call | to make a method run | `IO.println("Garden Bank");` |
+| print | to show text as the program runs | `IO.print("Garden ");` |
+| output | the text that a program prints | `Welcome, new customer.` |
+| terminal | the window where you type commands | the window where you type `java Main.java` |
+
+Before this lesson, read [[java-setup-jdk]]. You need the **JDK (Java Development Kit)** for Java 25 on your computer: the tools that compile and run Java programs. A later lesson explains what compile means. The first number of your `java -version` line must be 25.
+
+## Write a compact source file
+
+A Java program starts as **source code** (the text of a program, as you write it). You keep the source code in a **source file** (a file that holds source code). A Java source file can be very short, as the next example shows.
+
+Make a new folder named `garden-bank`. In that folder, make a new file named `Main.java`, and type this code into it. Use a plain text editor, and save the file when you finish.
+
+```java
+void main() {
+    // 1. Print
+    IO.println("Garden Bank"); // NEW
+    IO.println("Welcome, new customer."); // NEW
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+```
+
+To **run** a program means to start a program and let it do its work. To **print** means to show text as the program runs. When you run this file, the program prints the two lines above. They are its **output** (the text that a program prints).
+
+The last section of this lesson shows how to run the file in a **terminal** (the window where you type commands). If you want to run each example while you read, read that section first and then come back.
+
+The file holds one **method** (a named block of code that belongs to a class or an object). A later lesson explains classes and objects. The method starts on line 1, with `void main() {`, and ends on line 5, with `}`. Everything between those two lines belongs to the method.
+
+The name of the method is `main`. The **main method** is the method where a program starts to run [3]. In Java 25, a main method can have nothing between its round brackets, as in `void main()` [3]. The word `void` in front of the name says that the method does not send a value back [7]. A **value** is a single piece of data, such as a number or a piece of text. A later lesson explains methods that send a value back.
+
+Look at what the file does not have. The method is not inside a class declaration, because the file has no class declaration at all [2]. A **compact source file** is a source file whose methods are not inside a class declaration; Java puts them in a class for you. The file that you wrote is a compact source file. Compact source files became a final part of the language in Java 25 [1].
+
+Many older Java programs start with a longer line: `public static void main(String[] args)` [3]. You can find that line in books and on the web. A later lesson explains each word of that line. Until then, this course uses the short form `void main()`.
+
+Lines 2, 3 and 4 also hold text after two slashes: `// 1. Print` and `// NEW`. That text is a **comment**, and a later lesson explains comments. In this course, `// NEW` marks the lines that a lesson adds to the Garden Bank program. Here, both lines that print are new, because they are the first lines of the program. A comment such as `// 1. Print` names the step that the lines below it do.
+
+Your task: change the text between the double quotes on line 4 to a welcome line of your own. Keep the double quotes, the round brackets and the semicolon at the end of the line.
+
+## Print lines with IO.println
+
+To **call** a method means to make a method run. To print one line, you call the method `IO.println`. Write the name of the method, then round brackets with the text inside them.
+
+The next example prints four lines. One of the four lines is empty.
+
+```java
+void main() {
+    // 1. Print
+    IO.println("Garden Bank");
+    IO.println();
+    IO.println("Welcome, new customer.");
+    IO.println("Your account is ready.");
+}
+```
+
+```text
+Garden Bank
+
+Welcome, new customer.
+Your account is ready.
+```
+
+The method has four calls of `IO.println`, on lines 3 to 6. Java runs them in order, from the first to the last [5]. So the lines of the output come in the same order as the calls in the code. To change the order of the output, change the order of the calls.
+
+Line 3 prints `Garden Bank`. You write the text between double quotes, and the quotes are not part of the output. A later lesson explains text values in detail.
+
+`IO.println` ends its text with a **line break** (the end of a line, so that the next text starts on a new line) [4]. Because of that line break, the text of the next call starts on a new line of the output, and not right after `Garden Bank`.
+
+Line 4 calls `IO.println()` with nothing between the round brackets. That call prints only a line break [4]. The result is the empty second line of the output. Use an empty `IO.println()` call wherever you want an empty line.
+
+`IO.println` writes its text to **standard output** (the normal output of a program, which the terminal shows) [4]. You saw standard output in [[java-setup-jdk]], where `java --version` printed its version lines. When you run the program, the terminal shows the lines of standard output.
+
+Each call of `IO.println` sits on its own line of the code and ends with a semicolon. Keep that form for now. A later lesson explains the parts of each line.
+
+Your task: change the worked example so that the empty line comes after `Welcome, new customer.` and not after `Garden Bank`. Before you run the program, write down the four lines of output that you expect.
+
+## IO.print adds no line break
+
+`IO.println` has a partner method, `IO.print`. The two methods print the same text. They differ only in what comes after the text.
+
+Here is a version of the Garden Bank program that uses `IO.print` for both lines. What will it print? Decide before you read on: one line or two lines?
+
+```java
+void main() {
+    IO.print("Garden Bank"); // ❌ compiles, but wrong
+    IO.print("Welcome, new customer.");
+}
+```
+
+```text
+Garden BankWelcome, new customer.
+```
+
+The output is one line, and the two texts touch each other with no space between them. The cause: `IO.print` prints its text with no line break after it [4], so the second text starts right after the first text.
+
+Here is the fixed version. The fixed version uses `IO.println` for both lines, as in the first section:
+
+```java
+void main() {
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+```
+
+Now each text ends with a line break, so the output has two lines.
+
+> **Common mistake:** you may think that two `IO.print` calls print two lines. In fact, `IO.print` adds no line break, so `IO.print("a"); IO.print("b");` prints `ab` on one line. `IO.println` ends the line after its text.
+
+The table follows the wrong version, one call at a time. The last column shows where the text of the next call starts.
+
+<Figure title="the wrong version, call by call" caption="Neither call ends the line, so the second text joins the first.">
+
+| Step | Call | Output so far | The next text starts |
+|---|---|---|---|
+| 1 | `IO.print("Garden Bank")` | `Garden Bank` | right after `Bank`, on the same line |
+| 2 | `IO.print("Welcome, new customer.")` | `Garden BankWelcome, new customer.` | right after the full stop, on the same line |
+
+</Figure>
+
+In the fixed version, the first `IO.println` call ends with a line break. So the text of the second call starts at the beginning of a new line.
+
+`IO.print` is still useful. Use it when you want to build one line from several parts. The next example prints the bank's name from two parts, and then ends the line with an empty `IO.println()` call.
+
+```java
+void main() {
+    // 1. Print
+    IO.print("Garden ");
+    IO.print("Bank");
+    IO.println();
+    IO.println("Welcome, new customer.");
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+```
+
+Line 3 prints `Garden ` with a space at its end, and line 4 prints `Bank` right after that space. The space in `"Garden "` is part of the text, so the space appears in the output. Line 5 prints only a line break, and that line break ends the first line of the output. Line 6 then prints the welcome on a new line.
+
+Your task: in the last example, change line 4 from `IO.print("Bank");` to `IO.println("Bank");`. Predict how many lines the output has now, and where the empty line appears. Then run the program and compare.
+
+## Run the file with java Main.java
+
+A source file does nothing until you run it. You run a Java source file with the `java` command in a terminal.
+
+Follow these steps for the file `Main.java` from the first section:
+
+1. Open a new terminal window.
+2. Go to the folder that holds `Main.java`. Type `cd` and the name of the folder, for example `cd garden-bank` when the folder sits in the folder where the terminal starts.
+3. Type the command below, and press Enter.
+
+```bash
+java Main.java
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+```
+
+The `java` command reads the name of a source file after the word `java` and runs the program in that file [6]. The program starts in the main method [3]. Its output appears in the terminal, one line for each `IO.println` call.
+
+Type the name of the file exactly: `Main.java`, with a capital `M` and the ending `.java`. The terminal must also be in the folder that holds the file. When the terminal is in another folder, the `java` command cannot find your file.
+
+You run the program again after every change to the file. Save the file in the editor first, and then type `java Main.java` again. The terminal keeps the earlier output on the screen, so the new output appears below it.
+
+A later lesson explains what the `java` command does with the file, step by step. For now, one command runs the program.
+
+Your task: add a third `IO.println` call at the end of `Main.java`. The new call prints the text `Your account is ready.` as the last line of the output. Save the file, run it in the same way, and check that the new line comes last.
+
+## Summary
+
+- A compact source file holds a `void main()` method, with no class declaration around it.
+- The program starts to run in the main method.
+- `IO.println` prints its text and then a line break, and `IO.println()` prints only a line break.
+- The calls inside `main` run in order, so the output lines come in the same order as the calls.
+- `IO.print` prints its text with no line break, so the text of the next call starts on the same line.
+- The command `java Main.java`, typed in the folder that holds the file, runs the program.
+
+## Check yourself
+
+1. (Objective 3) What does this program print? Decide before you look at the answer.
+
+   ```java
+   void main() {
+       IO.print("Deposit ");
+       IO.print("received.");
+       IO.println();
+       IO.println("Thank you.");
+   }
+   ```
+
+2. (Objective 1) Which of these three lines can start the main method of a compact source file: `void main() {`, `main() {` or `void main {`?
+3. (Objective 3) Minh wants the program to print three lines: `Account opened.`, then `Owner: Minh`, then `Balance: 0`. Find the bug in Minh's program.
+
+   ```java
+   void main() {
+       IO.println("Account opened.");
+       IO.print("Owner: Minh");
+       IO.print("Balance: 0");
+   }
+   ```
+
+4. (Objective 2) Write a compact source file that prints `Garden Bank`, then an empty line, then `Open today.`
+5. (Objective 4) The terminal is in the folder that holds `Main.java`. Which command runs the program?
+
+## Answers
+
+1. The program prints two lines:
+
+   ```text
+   Deposit received.
+   Thank you.
+   ```
+
+   The two `IO.print` calls build one line, and the empty `IO.println()` call ends that line before `Thank you.`
+
+2. `void main() {` is the right line. The other two lines each leave out a part: `main() {` has no `void`, and `void main {` has no round brackets [3].
+3. Lines 3 and 4 use `IO.print`, which adds no line break. So the program prints `Owner: MinhBalance: 0` as one line, after `Account opened.`:
+
+   ```text
+   Account opened.
+   Owner: MinhBalance: 0
+   ```
+
+   The fix is to use `IO.println` on lines 3 and 4, so that each text ends its own line.
+
+4. One solution uses three `IO.println` calls, and the middle call is empty:
+
+   ```java
+   void main() {
+       IO.println("Garden Bank");
+       IO.println();
+       IO.println("Open today.");
+   }
+   ```
+
+   ```text
+   Garden Bank
+
+   Open today.
+   ```
+
+   The empty `IO.println()` call prints only a line break, and that line break makes the empty line.
+
+5. Type `java Main.java`. The `java` command runs the program in the source file whose name follows the word `java`.
+
+## Practice
+
+1. Write a new `Main.java` in a new folder. The program prints a short note for a deposit: the bank's name, then an empty line, then `Deposit received.` and `Thank you.` on two lines. Run the file with `java Main.java`.
+
+   Hint: start from the worked example in the section "Print lines with IO.println", and change only the calls inside `main`.
+
+2. Change your program from task 1 so that two calls print the line `Deposit received.` together. The first call prints `Deposit `, and the second call prints the rest of the line. Keep the other lines of the output as they were.
+
+   Hint: use `IO.print` for both parts, and then end the line with one call that prints only a line break.
+
+3. Write a program that prints the three lines `Name: Lan`, `Balance: 0` and `Status: open`. Use `IO.print` for every label, such as `Name: `, and `IO.println` for every value, such as `Lan`. Predict the output first, and then run the file.
+
+   Hint: each `IO.println` call ends one line of the output, so you need three of them.
+
+Previous: [[java-setup-jdk]]
+
+Next: [[java-closer-look]]

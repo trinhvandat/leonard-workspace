@@ -1,0 +1,356 @@
+---
+title: 'Common problems and their fixes'
+slug: java-common-problems
+maturity: seedling
+topics: [java-course, compile-errors]
+planted: '2026-12-30'
+tended: '2026-12-30'
+confidence: low
+citations:
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.8'
+  - 'https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#using-source-file-mode-to-launch-source-code-programs'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.8'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.3'
+  - 'https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IO.html'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5'
+draft: true
+---
+
+The file `Main.java` from [[java-closer-look]] prints three lines for Garden Bank. In this lesson, we break that file in one place at a time and fix each mistake with the help of its message. While you do this, you will see why one mistake on line 14 also stops line 13.
+
+You will be able to:
+
+1. name the file, the line number, the kind of error and the place of the `^` mark in a compile error message.
+2. fix a missing `;`, a name with a wrong capital letter and a string literal without its closing `"`.
+3. predict the output of a file that has one compile error after some correct lines.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| compile | to check source code and turn it into a form that the computer can run | `java Main.java` compiles the file first |
+| error | a problem that stops code from compiling or running | a missing `;` |
+| compile error | an error that Java reports before any line of the program runs | `';' expected` |
+| statement | one complete step in a program | `IO.println("Garden Bank");` |
+| string | a value that holds a sequence of characters | `"Open from 9 to 17."` |
+| standard error | a second output of a program, for error messages and notes; the terminal shows it too | where the compile error message appears |
+
+Before this lesson, read [[java-closer-look]].
+
+## Read a compile error message
+
+**Source code** is the text of a program, as you write it. The file `Main.java` is a **source file** (a file that holds source code). Every programmer makes mistakes in source code, and Java finds many of them before the program starts.
+
+To **compile** means to check source code and turn it into a form that the computer can run. The **compiler** is the part of Java that compiles source code. An **error** is a problem that stops code from compiling or running. A **compile error** is an error that Java reports before any line of the program runs.
+
+Now we break `Main.java` from [[java-closer-look]] in one place. Open the file, and delete the `;` at the end of line 13. A **comment** is text in a source file that Java ignores [1]. In this lesson, the comment `// ❌ compile error` marks the line with the mistake, so add that comment at the end of line 13 too:
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Print
+    // The statements of main, in the order they run.
+    IO.println("Garden Bank") // ❌ compile error
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+}
+```
+
+To **run** a program means to start a program and let it do its work. To **print** means to show text as the program runs, and the **output** is the text that a program prints. Save the file, and run it in a **terminal** (the window where you type commands) with `java Main.java`. The terminal shows this message:
+
+```text
+Main.java:13: error: ';' expected
+    IO.println("Garden Bank") // ❌ compile error
+                             ^
+1 error
+error: compilation failed
+```
+
+This lesson adds no line to the Garden Bank program, so no line has a `// NEW` mark. Each section breaks one line and then fixes it again.
+
+Read the message from the top. The first line, `Main.java:13: error: ';' expected`, has three parts with a colon between them. The first part, `Main.java`, is the file, and the second part, `13`, is the number of the line with the error. The last part, `';' expected`, is the kind of error. The compiler expected a `;` and did not find one.
+
+The second line of the message repeats line 13 of the file, with its comment. The `^` mark on the third line points to the place in that line where the compiler noticed the problem. Here, the `^` mark sits right after the `)`, where the `;` belongs.
+
+A **method** is a named block of code that belongs to a class or an object. A later lesson explains classes and objects. To **call** a method means to make a method run. A **statement** is one complete step in a program. A method call followed by `;` makes a statement [2]. So without its `;`, line 13 is not a complete statement.
+
+The line `1 error` counts the errors in the file. The last line, `error: compilation failed`, says that the compile step did not succeed. **Standard error** is a second output of a program, for error messages and notes; the terminal shows it too. When the source file has errors, the `java` command writes the error messages to standard error, and then the command exits [3].
+
+The fix: put the `;` back at the end of line 13, and delete the comment `// ❌ compile error`.
+
+```java
+    IO.println("Garden Bank");
+```
+
+With the fixed line, the file is the same as at the end of [[java-closer-look]] again.
+
+Your task: delete the `;` at the end of line 6 instead, in the method `printOpeningHours`. Before you run the file, write down the line number and the kind of error that you expect in the message.
+
+## A wrong capital letter: cannot find symbol
+
+Java reads a capital letter and a small letter as two different characters [4]. So a name with one wrong capital letter is a different name, and the compiler cannot find it.
+
+Now we break `Main.java` in a second way. Start from the fixed file of the first section. Change line 13 from `IO.println` to `io.println`, with two small letters, and mark the line:
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Print
+    // The statements of main, in the order they run.
+    io.println("Garden Bank"); // ❌ compile error
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+}
+```
+
+```text
+Main.java:13: error: cannot find symbol
+    io.println("Garden Bank"); // ❌ compile error
+    ^
+  symbol:   variable io
+  location: class Main
+1 error
+error: compilation failed
+```
+
+The first line gives the file, `Main.java`, the line number, `13`, and the kind of error, `cannot find symbol`. The compiler met a name that it does not know. The `^` mark on the third line points to the start of that name, `io`.
+
+The `symbol:` line names the unknown name, `io`. A **value** is a single piece of data, such as a number or a piece of text. The message calls `io` a **variable** (a name that holds a value). A later lesson explains variables. Here, `io` is not a variable at all. The name `io` is the name `IO` with the wrong letters.
+
+A **compact source file** is a source file whose methods are not inside a class declaration; Java puts them in a class for you [5]. The file `Main.java` is a compact source file. The `location:` line names the place where the compiler looked for `io`. That place is the class that Java made for the file [5], and the message calls it `class Main`.
+
+The method `println` belongs to the class `IO`, with two capital letters [6]. Two names are the same in Java only when they have the same character in each place [4]. So `io` and `IO` are two different names, and the compiler knows only `IO`.
+
+The fix: the name `io` does not match the name of the class `IO`. Write the name with two capital letters again, and delete the comment:
+
+```java
+    IO.println("Garden Bank");
+```
+
+Your task: change line 15 from `printOpeningHours();` to `PrintOpeningHours();`, with a capital `P`. Predict the line number and the name in the `symbol:` line, and then run the file.
+
+## A missing closing quote: unclosed string literal
+
+A **string** is a value that holds a sequence of characters. A **string literal** is a string that you write in the source code between double quotes. A line break between the opening `"` and the closing `"` of a string literal is a compile error [7].
+
+Now we break `Main.java` in a third way. Start from the fixed file again. On line 6, in the method `printOpeningHours`, delete the closing `"` of the string literal, and mark the line:
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.); // ❌ compile error
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Print
+    // The statements of main, in the order they run.
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+}
+```
+
+```text
+Main.java:6: error: unclosed string literal
+    IO.println("Open from 9 to 17.); // ❌ compile error
+               ^
+1 error
+error: compilation failed
+```
+
+The first line names line 6 and the kind of error, `unclosed string literal`. An unclosed string literal is a string literal with no closing `"` on its line. The line of the string literal ends before a closing `"` comes, so the compiler reports the error [7].
+
+The `^` mark points to the opening `"`, where the string literal starts. The mark does not point to the end of the line, where the `"` is missing. So with this kind of error, look to the right of the `^` mark for the place of the missing `"`.
+
+The second line of the message repeats the whole of line 6, with the comment at its end. The message has the same shape as in the first two sections. Its first line gives the file, the line number and the kind of error. The next two lines show the line and the `^` mark.
+
+The fix: the string literal has no closing `"`. Put the `"` back after the full stop, and delete the comment:
+
+```java
+    IO.println("Open from 9 to 17.");
+```
+
+Your task: delete the closing `"` on line 14 instead, after `customer.`. Predict the line number in the message, and the character that the `^` mark points to.
+
+## Java compiles the whole file first
+
+In each broken file so far, the error was on line 6 or line 13. Now we put the error on line 14, after a line that has no mistake. Both lines sit in the **main method** (the method where a program starts to run), `void main()`.
+
+Start from the fixed file again. Delete the `;` at the end of line 14, and mark the line. Line 13 stays correct. What will the terminal show? Decide before you read on: does the output start with `Garden Bank`?
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Print
+    // The statements of main, in the order they run.
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.") // ❌ compile error
+    printOpeningHours();
+}
+```
+
+```text
+Main.java:14: error: ';' expected
+    IO.println("Welcome, new customer.") // ❌ compile error
+                                        ^
+1 error
+error: compilation failed
+```
+
+Here, the terminal shows only the message, and the output has no `Garden Bank` line, although line 13 has no mistake. The cause: the `java` command compiles the source file before the program starts, and a compile error stops the command before `main` runs [3].
+
+Here is the fixed version, with the `;` back at the end of line 14. The file is the same as at the end of [[java-closer-look]]:
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Print
+    // The statements of main, in the order they run.
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+```
+
+<FlowDiagram
+  title="java Main.java with a compile error"
+  caption="The compile step finds the error on line 14, so the command stops there. The program never starts, and line 13 never prints."
+  animate={false}
+  steps={[
+    { label: 'read', sub: 'the file Main.java' },
+    { label: 'compile', sub: 'finds the error on line 14', tone: 'attention' },
+    { label: 'start', sub: 'in void main()', muted: true },
+    { label: 'run', sub: 'the statements of main, in order', muted: true },
+  ]}
+/>
+
+> **Common mistake:** you may think that the lines before a compile error still run. In fact, Java compiles the whole file first, and one compile error means that no line of the program runs.
+
+The `java` command does its work in two steps, as [[java-closer-look]] showed. First, the command compiles the source file into memory. Then the program runs [3]. When the source file has errors, the command writes the error messages to standard error and exits [3].
+
+So with an error on line 14, the second step never starts. The main method does not run, and line 13 prints nothing. The definition of a compile error says the same thing: Java reports the error before any line of the program runs.
+
+The diagram dims the two steps that never happen. In the fixed version, the compile step finds no error. So all four steps happen, and the three lines print.
+
+A later lesson explains errors that happen while the program runs.
+
+Your task: start from the fixed version. Keep line 14 as it is, and delete the `;` at the end of line 15 instead, after `printOpeningHours()`. Lines 13 and 14 now have no mistake. Predict whether `Garden Bank` and `Welcome, new customer.` appear, and then run the file.
+
+## Summary
+
+- A compile error message starts with the file, the line number and the kind of error, such as `Main.java:13: error: ';' expected`.
+- The `^` mark points to the place in the repeated line where the compiler noticed the problem.
+- The error `';' expected` means that a statement has no `;` at its end.
+- The error `cannot find symbol` for `io.println` comes from a wrong capital letter, because `io` and `IO` are two different names.
+- The error `unclosed string literal` means that a string literal has no closing `"` on its line.
+- Java compiles the whole file before any line runs, so a file with one compile error prints no line at all.
+
+## Check yourself
+
+1. (Objective 1) Which line number and which kind of error does the message for this file give? Where does the `^` mark point?
+
+   ```java
+   void main() {
+       IO.println("Garden Bank");
+       IO.println("Open from 9 to 17.")
+   }
+   ```
+
+2. (Objective 2) Lan's file gives the message `Main.java:14: error: cannot find symbol`. Line 14 of Lan's file is `Io.println("Welcome, new customer.");`. Find the mistake, and write the fixed line.
+3. (Objective 2) Which kind of error does the compiler give for the statement `IO.println("Garden Bank);`? Write the fixed statement.
+4. (Objective 3) Minh wants to see `Garden Bank` and `Welcome, new customer.` before any message about an error. Find the bug in Minh's program, and say what the terminal shows.
+
+   ```java
+   void main() {
+       IO.println("Garden Bank");
+       IO.println("Welcome, new customer.");
+       IO.println("Your account is ready);
+   }
+   ```
+
+5. (Objective 3) In [[java-setup-jdk]], the part `2>/dev/null` of a command hid standard error. Take the broken file from the first section, with no `;` at the end of line 13. What does the terminal show when you type `java Main.java 2>/dev/null`? Say why.
+
+## Answers
+
+1. The message names line 3 and the kind of error `';' expected`. The `^` mark points to the place right after the `)`:
+
+   ```text
+   Main.java:3: error: ';' expected
+       IO.println("Open from 9 to 17.")
+                                       ^
+   1 error
+   error: compilation failed
+   ```
+
+   A method call needs a `;` after it to make a statement [2].
+
+2. The name `Io` has a small `o`, but the class is `IO`, with two capital letters [6]. Two names are the same only when they have the same character in each place [4]. The fixed line is `IO.println("Welcome, new customer.");`.
+3. The compiler gives `unclosed string literal`, because the string literal has no closing `"` on its line [7]. The fixed statement is `IO.println("Garden Bank");`.
+4. The string literal on line 4 has no closing `"`. The terminal shows only the message, with no `Garden Bank` line:
+
+   ```text
+   Main.java:4: error: unclosed string literal
+       IO.println("Your account is ready);
+                  ^
+   1 error
+   error: compilation failed
+   ```
+
+   The `java` command compiles the file before the program starts, so the error on line 4 stops lines 2 and 3 too [3].
+
+5. The terminal shows nothing at all. The `java` command writes the error message to standard error [3], and `2>/dev/null` hides standard error. The program never starts, so no line of `main` prints either.
+
+## Practice
+
+1. Break `Main.java` in two places at the same time. Delete the `;` at the end of line 14, and change `IO` to `io` on line 6. Run the file, read the message, and fix the line that the message names. Run the file again after each fix, until it prints its three lines.
+
+   Hint: fix one line at a time, and read the line number in each new message before you change anything.
+
+2. Add a method `void printClosedDays()` above `main`, which prints `Closed on Sunday.`, and call it as the last statement of `main`. Type its string literal without the closing `"` on purpose. Before you run the file, predict the line number, the kind of error and whether `Garden Bank` appears. Then fix the line, and run the file again.
+
+   Hint: count the lines of the file to find the number of the new line, and count the empty lines too.
+
+Previous: [[java-closer-look]]
