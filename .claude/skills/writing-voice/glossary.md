@@ -41,6 +41,9 @@ Load this file for every piece. A reader who meets two words for one idea thinks
 | output | printout, result (for printed text), log | the text that a program prints |
 | print | output (as a verb), write to the console, echo | to show text as the program runs |
 | input | data in, user data | the data that a program reads |
+| terminal | console, command prompt, shell (for the window) | the window where you type commands |
+| standard output | stdout (spell it out at first use), console output | the normal output of a program, which the terminal shows |
+| standard error | stderr (spell it out at first use), error output | a second output of a program, for error messages and notes; the terminal shows it too |
 | error | fault, failure (for this idea) | a problem that stops code from compiling or running |
 | exception | crash, error (for this object) | an object that describes an error while the program runs; code can catch it and react |
 | bug | defect, issue, glitch | a mistake in the code that makes the program do the wrong thing |
