@@ -1,0 +1,242 @@
+---
+title: 'Install Java and check your setup'
+slug: java-setup-jdk
+maturity: seedling
+topics: [java-course, jdk]
+planted: '2026-12-30'
+tended: '2026-12-30'
+confidence: low
+citations:
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-1.html'
+  - 'https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html#jvms-1.2'
+  - 'https://docs.oracle.com/en/java/javase/25/docs/specs/man/index.html'
+  - 'https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html'
+  - 'https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runtime.Version.html'
+draft: true
+---
+
+In this course, we build a program for Garden Bank, a small bank that keeps accounts for its customers. Before we write the first line of that program, your computer needs the tools that run Java. In this lesson, you install those tools and check that your computer uses the right version.
+
+You will be able to:
+
+1. run `java -version` and `java --version`, and find the Java version number in their output.
+2. predict whether a version command writes to standard output or to standard error.
+3. name the part of Java, the JDK or the JVM, that does a given job.
+4. fix a setup in which the shell says that the `java` command is not found.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| JDK (Java Development Kit) | the tools that compile and run Java programs | JDK 25 |
+| JVM (Java Virtual Machine) | the program that runs compiled Java code | `OpenJDK 64-Bit Server VM` |
+| terminal | the window where you type commands | Terminal on macOS |
+| output | the text that a program prints | `openjdk 25.0.5.1 2026-11-17 LTS` |
+| standard output | the normal output of a program, which the terminal shows | where `java --version` prints |
+| standard error | a second output of a program, for error messages and notes; the terminal shows it too | where `java -version` prints |
+
+This lesson needs no earlier lesson. You install the JDK (Java Development Kit) during the lesson, in the section "Install JDK 25".
+
+## Java, the JDK and the JVM
+
+Java is two things at once: a programming language and a **platform**. The language is the text that you write, and the platform is the set of programs that run your program on a computer.
+
+The Java programming language is a general-purpose language [1]. You write a Java program as **source code** (the text of a program, as you write it). Your computer cannot run that text directly. The first step is to **compile** (to check source code and turn it into a form that the computer can run). Java source code is normally compiled to a binary format that the Java Virtual Machine Specification defines [1].
+
+The diagram shows the parts of Java that do the work, in the order in which they act:
+
+<FlowDiagram
+  title="from your text to a running program"
+  caption="The JDK holds the tools for both steps, and the JVM does the second one."
+  animate={false}
+  steps={[
+    { label: 'source code', sub: 'the text that you write' },
+    { label: 'compile', sub: 'a tool of the JDK' },
+    { label: 'run', sub: 'the JVM', tone: 'highlight' },
+    { label: 'output', sub: 'what you see' },
+  ]}
+/>
+
+The last box of the diagram is the **output** (the text that a program prints).
+
+The **JDK (Java Development Kit)** means the tools that compile and run Java programs. The JDK for Java 25 holds many tools, and each tool has its own page in the JDK documentation [3]. In this lesson, you use one of those tools: the `java` command.
+
+A **terminal** is the window where you type commands. A **command** is a line that you type in the terminal to start a program. When you type `java` in a terminal, you start the `java` tool of the JDK.
+
+The **JVM (Java Virtual Machine)** is the program that runs compiled Java code. The `java` command starts the JVM, and the JVM then runs the program [4]. The JVM does not read Java source code. The JVM reads only compiled code in its own file format [2].
+
+The JVM is also the reason why Java is a platform and not only a language. The JVM is the part of the Java platform that makes Java code independent of the hardware and the operating system [2]. So the same compiled program can run on Windows, macOS and Linux, when each computer has a JVM [2].
+
+To **run** a program means to start it and let it do its work. To run your own Java programs, you need the JDK, because the JDK holds both the tools that compile and the JVM that runs. Every example in this course runs on Java 25, so you install JDK 25.
+
+Your task: look at the diagram again. For each of its four boxes, say whether you write it, a JDK tool makes it, or the JVM does it.
+
+## Install JDK 25
+
+You install the JDK once, and then every lesson of the course uses it. This course uses Eclipse Temurin, one build of JDK 25.
+
+Follow these steps:
+
+1. Open the download page of Eclipse Temurin in your web browser: [https://adoptium.net/temurin/releases/?version=25](https://adoptium.net/temurin/releases/?version=25).
+2. Choose your operating system and the processor of your computer.
+3. Download the installer for JDK 25. Make sure that the name of the file has the number 25 in it.
+4. Open the installer, and accept the default choice on each screen until the installer finishes.
+5. Close every terminal window that is open. Then open a new terminal window for the next section.
+
+Step 3 matters, because the download page also offers other versions of Java. The examples in this course are written for version 25.
+
+Step 5 matters too. A terminal window that was open before the installer ran may not know about the new JDK yet. A new window starts fresh, so the new window can find the `java` command.
+
+On macOS, the terminal is the app called Terminal. On Linux, it is the terminal app of your desktop. On Windows, use Git Bash, which comes with Git for Windows. The commands in this course are written for the terminals of macOS and Linux, and Git Bash reads them in the same way.
+
+Your task: find the file that you downloaded in step 3, and check that its name has the number 25 in it.
+
+## Check your version
+
+After the install, check two facts: that the terminal finds the `java` command, and that the version is 25. One block of five commands checks both facts.
+
+In the terminal, a **shell** is the program that reads your commands and starts the programs that they name. The shell runs the five commands below, one after the other, and each `java` command prints the version of the JDK. To **print** means to show text as the program runs.
+
+A program has two outputs. **Standard output** is the normal output of a program, which the terminal shows. **Standard error** is a second output of a program, for error messages and notes; the terminal shows it too. The text `2>/dev/null` after a command sends the command's standard error to nowhere, so the terminal does not show it.
+
+Look at the third command, `java -version 2>/dev/null`. What will the terminal show for that command? Decide before you read the output.
+
+```bash
+java -version
+echo "---"
+java -version 2>/dev/null
+echo "---"
+java --version 2>/dev/null
+```
+
+```text
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+---
+---
+openjdk 25.0.5.1 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+```
+
+Your own output will differ in the numbers after the first one, the date and the build. The shape of the lines stays the same. The next section explains why nothing appears between the two `---` lines.
+
+Command 1, `java -version`, prints the first three lines of the output. The `echo "---"` commands print the `---` lines, so you can see where the output of one `java` command ends. Command 5, `java --version`, prints the last three lines.
+
+Read the first line of the output from left to right. The text in quotes, `25.0.5.1`, is the version number. A Java version number is a list of numbers with dots between them, and the first four numbers have fixed meanings [5]. The first number is the feature-release counter: it grows by one for each **feature release** (a release that can add new features to Java) [5]. The other numbers count the smaller releases that fix problems [5].
+
+For this course, only the first number counts. The first number on your first line must be 25. When it is 25, your JDK fits the course, whatever the other numbers are. When it is a different number, such as 21, you run an older JDK: go back to the section "Install JDK 25".
+
+After the version number, the first line shows a date and a short label. This course does not need them. The second line names the build of Java that you run, here `Temurin`, with its full build number. The third line names the JVM: `VM` stands for "virtual machine".
+
+Command 5 prints the same facts in a slightly different form. Its first line, `openjdk 25.0.5.1 2026-11-17 LTS`, has no word `version` and no quotes. The first number is still 25.
+
+Your task: run the five commands in your own terminal. Then find the first number of the version on your first line, and compare it with 25.
+
+## Standard output and standard error
+
+The two version commands print the same facts, but to different outputs. The difference shows when you hide one of the outputs with `2>/dev/null`.
+
+Many learners expect that `java -version` prints to standard output, like most commands. Command 3 of the block follows that belief, and the output shows what really happens. Look back at the block in the last section, and follow the four steps:
+
+1. **The wrong belief:** command 3, `java -version 2>/dev/null`, hides standard error. A learner with the wrong belief expects the three version lines to appear anyway.
+2. **The real output:** lines 4 and 5 of the output are two `---` lines with nothing between them. Command 3 printed nothing at all.
+3. **The cause:** `java -version` prints its version lines to standard error [4], and `2>/dev/null` hid standard error.
+4. **The right command:** command 5, `java --version 2>/dev/null`, prints its lines to standard output [4]. So `2>/dev/null` hides nothing, and the last three lines of the output appear.
+
+> **Common mistake:** `java -version` prints its version lines to standard output. In fact, `java -version` prints them to standard error, and `java --version` prints the same facts to standard output.
+
+The diagram puts the two commands side by side:
+
+<CompareStacks
+  title="where each version command prints"
+  caption="The two commands print the same facts, and only the output that holds them differs."
+  columns={[
+    {
+      title: 'java -version',
+      layers: [
+        { label: 'standard output', sub: 'nothing', muted: true },
+        { label: 'standard error', sub: 'the three version lines', tone: 'highlight' },
+      ],
+    },
+    {
+      title: 'java --version',
+      layers: [
+        { label: 'standard output', sub: 'the three version lines', tone: 'highlight' },
+        { label: 'standard error', sub: 'nothing', muted: true },
+      ],
+    },
+  ]}
+/>
+
+Command 1 has no `2>/dev/null`, so the terminal shows its standard error. For that reason, the first three lines of the output look like normal output. You cannot tell from the terminal alone which output a line comes from. A command with `2>/dev/null` shows the difference, because only the lines from standard output stay.
+
+Your task: run command 5 again without `2>/dev/null`, that is `java --version` alone. Predict first whether the output changes, and then compare it with the last three lines of the block.
+
+## When the shell cannot find java
+
+Sometimes the first command gives no version at all. Instead, the shell answers with a short message about the `java` command itself. This section shows what that message means and how to fix the setup.
+
+When you type `java`, the shell searches a list of folders for a program with that name. The diagram shows the path when the search fails:
+
+<FlowDiagram
+  title="when the shell cannot find java"
+  caption="The shell stops before Java starts, so no line of Java output appears."
+  animate={false}
+  steps={[
+    { label: 'you type', sub: 'java -version' },
+    { label: 'search', sub: 'the shell checks its list of folders' },
+    { label: 'no match', sub: 'no program named java', tone: 'attention' },
+    { label: 'message', sub: 'the command is not found' },
+  ]}
+/>
+
+The message differs from shell to shell, so your terminal can show other words. In most shells, the message names `java` and has words such as "not found" or "not recognized". A message of that kind comes from the shell, not from Java. The JVM never started, so the message has no version line.
+
+The shell finds no `java` program for one of two reasons. Either the JDK is not installed, or the shell does not search the folder that holds the JDK. Fix the setup in this order:
+
+1. Close every terminal window, open a new one, and run `java -version` again. A window that was open during the install may not know about the new JDK.
+2. If the message stays, run the installer from the section "Install JDK 25" again, and let it finish. When an installer screen offers to add Java to the list of folders, accept that choice.
+3. Open a new terminal window, and run the five commands of the last section again. The first line must now show a version that starts with 25.
+
+When the message names a different command, for example `jav`, the cause is a typing mistake. Type the command again, with every letter.
+
+Your task: type `jav -version`, with the last letter missing, and read the message of your shell. Find the name of the command in the message.
+
+## Summary
+
+- Java is a language and a platform, and the JVM makes Java code independent of the hardware and the operating system.
+- The JDK holds the tools that compile and run Java programs, and this course needs JDK 25.
+- The first number of the version line must be 25 for this course.
+- `java -version` prints the version lines to standard error, and `java --version` prints the same facts to standard output.
+- `2>/dev/null` hides standard error, so `java -version 2>/dev/null` prints nothing.
+- A "not found" message comes from the shell, and a new terminal window or a new install fixes it.
+
+## Check yourself
+
+1. (Objective 1) Look at the first line of the output in the section "Check your version". Which number is the feature-release counter, and does that JDK fit this course?
+2. (Objective 2) Look at the output again. Which of its lines come from standard error, and which come from standard output?
+3. (Objective 2) A learner wants to see the version with standard error hidden, so they type command 3 of the block, `java -version 2>/dev/null`. The terminal shows nothing. Find the bug, and name the command of the block that does the job.
+4. (Objective 3) Line 3 of the output starts with `OpenJDK 64-Bit Server VM`. Does that line name the JDK or the JVM?
+5. (Objective 4) A learner installs JDK 25 and types `java -version` in a terminal that was open during the install. The shell says that the command `java` is not found. What is the first step of the fix?
+
+## Answers
+
+1. The number is 25, the first number in the quotes of `"25.0.5.1"`. The JDK fits the course, because only the first number must be 25.
+2. Lines 1 to 3 come from standard error, and lines 4 to 8 come from standard output. Command 1 prints to standard error. The two `echo` commands and command 5 print to standard output.
+3. The bug: `java -version` prints to standard error, and `2>/dev/null` hides exactly that output. Command 5, `java --version 2>/dev/null`, does the job, because `java --version` prints to standard output.
+4. The JVM. `VM` stands for "virtual machine", and the JVM is the Java Virtual Machine.
+5. Close the terminal, open a new one, and run `java -version` again. A window that was open during the install may not know about the new JDK.
+
+## Practice
+
+1. Run the five commands of the section "Check your version" in your own terminal. Copy your output, and next to each line, write "standard output" or "standard error".
+
+   Hint: a line that also appears after a command with `2>/dev/null` comes from standard output.
+
+2. Write a short note of 4–5 sentences for a friend who sets up Java for this course. Say which command they run, which number they check, and what they do when the shell says that `java` is not found.
+
+   Hint: write one sentence for each question. Take the facts from the first line of the output and from the fix list of the last section.
+
+Next: [[java-first-program]]
