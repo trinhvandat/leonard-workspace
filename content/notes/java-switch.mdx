@@ -1,0 +1,640 @@
+---
+title: 'Choosing with switch'
+slug: java-switch
+maturity: seedling
+topics: [java-course, conditions]
+planted: '2027-01-02'
+tended: '2027-01-02'
+confidence: low
+citations:
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.21'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15'
+  - 'https://docs.oracle.com/en/java/javase/25/language/java-language-changes-release.html'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.2'
+draft: true
+---
+
+At the end of [[java-short-circuit-conditions]], Garden Bank picks Lan's monthly fee with `isStudent ? 0 : 2`. The bank now offers three accounts, student, basic and premium, and each one needs its own fee and its own welcome line. In this lesson, we let the program pick both from the name of Lan's account.
+
+You will be able to:
+
+1. write a `switch` statement with `case ->` labels, a label with several values and a `default` label.
+2. write a `switch` expression that gives a fee, with `yield` in a case block.
+3. predict which lines a `switch` runs, in the arrow form and in the `case:` form.
+4. fix a `case:` switch that falls through because it has no `break`.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| value | a single piece of data, such as a number or a piece of text | `"student"` |
+| variable | a name that holds a value | `accountType` |
+| string | a value that holds a sequence of characters | `"basic"` |
+| statement | one complete step in a program | `balance = balance - monthlyFee;` |
+| expression | a piece of code that produces a value | `balance >= 1000` |
+| switch expression | a `switch` that gives a value, such as `int fee = switch (type) { … };` | `int monthlyFee = switch (accountType) { … };` |
+| compile error | an error that Java reports before any line of the program runs | `duplicate case label` |
+
+Before this lesson, read [[java-conditions-and-if]] and [[java-short-circuit-conditions]].
+
+## Choose one case with switch
+
+A **value** is a single piece of data, such as a number or a piece of text. A **variable** is a name that holds a value. A **type** is the kind of value that a variable can hold, such as a whole number or text. A **string** is a value that holds a sequence of characters, and Java names its type `String`.
+
+A **statement** is one complete step in a program. An **expression** is a piece of code that produces a value. A **`switch` statement** is a statement that picks one of several pieces of code, depending on the value of an expression [1].
+
+Inside the `switch`, each choice starts with a **case label**: the word `case` and one or more values, such as `case "student"` [2]. The **`default` label** marks the code that runs when no case label matches the value [3]. In the arrow form, `->` follows each label, and the code for that choice comes after the arrow [2].
+
+To **run** a program means to start a program and let it do its work. To **print** means to show text as the program runs. The **output** is the text that a program prints.
+
+Write this program in a new `Main.java`, in a new folder, so that the Garden Bank file stays as it is. The variable `accountType` holds `"basic"`. What will this program print? Decide before you read on.
+
+```java
+void main() {
+    // 1. Read input
+    String accountType = "basic";
+
+    // 2. Print
+    switch (accountType) {
+        case "student" -> IO.println("Welcome, student.");
+        case "basic" -> IO.println("Welcome to your basic account.");
+        default -> IO.println("Welcome to your account.");
+    }
+    IO.println("Account type: " + accountType);
+}
+```
+
+```text
+Welcome to your basic account.
+Account type: basic
+```
+
+Run the file with `java Main.java`. The output has two lines: one line from the `switch` statement, and the line from line 11.
+
+Line 6 starts the `switch` statement. The expression in round brackets, `accountType`, gives the value that Java checks [1]. Java looks for the first case label that matches `"basic"`, from the top down [3]. The label on line 7 does not match, but the label on line 8 does.
+
+In the arrow form, Java runs the code after the arrow of the matching label, and nothing else [4]. So line 8 prints its welcome line, and the `default` line does not run. After the `switch` statement, the program continues with line 11.
+
+When `accountType` holds a value that no case label matches, such as `"premium"`, the `default` label matches [3]. A `switch` statement over a `String` can also have no `default` label [14]. When no label matches, that `switch` statement runs none of its cases [4].
+
+<Figure title="which line the switch prints" caption="Each value matches one label, and only the code of that label runs.">
+
+| `accountType` | Label that matches | Line that prints |
+|---|---|---|
+| `"student"` | `case "student"` | `Welcome, student.` |
+| `"basic"` | `case "basic"` | `Welcome to your basic account.` |
+| `"premium"` | `default` | `Welcome to your account.` |
+
+</Figure>
+
+Now we add the welcome line to the Garden Bank file. Open `Main.java` from [[java-short-circuit-conditions]]. Add the line that declares `accountType` at the end of step 1. Then replace the line `IO.println("Welcome, new customer.");` in step 2 with the `switch` statement. Each new line ends with `// NEW`:
+
+```java
+    // 1. Read input
+    var bankName = "Garden Bank";
+    String owner = "Lan";
+    int balance = 100;
+    int ratePercent = 3;
+    String accountType = "student"; // NEW
+
+    // 2. Print
+    IO.println(bankName);
+    switch (accountType) { // NEW
+        case "student" -> IO.println("Welcome, student."); // NEW
+        case "basic" -> IO.println("Welcome to your basic account."); // NEW
+        default -> IO.println("Welcome to your account."); // NEW
+    } // NEW
+    printOpeningHours();
+    IO.println("Owner: " + owner);
+    IO.println("Balance: " + balance);
+```
+
+Run the file with `java Main.java`. The second line of the output changes, because Lan has a student account:
+
+```text
+Garden Bank
+Welcome, student.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+Yearly interest: 4
+Withdrawal: 80
+Balance after the withdrawal: 70
+Good saver: false
+Monthly fee: 0
+```
+
+Your task: in the worked example, change `accountType` on line 3 from `"basic"` to `"premium"`. Predict both lines of the output, and then run the file.
+
+## Give one case several labels
+
+Sometimes two values need the same code. Garden Bank is closed on Saturday and on Sunday. One case label can hold several values, with a comma between them [2].
+
+Write this program in a new folder:
+
+```java
+void main() {
+    // 1. Read input
+    String day = "Sunday";
+
+    // 2. Print
+    switch (day) {
+        case "Saturday", "Sunday" -> IO.println("The bank is closed today.");
+        default -> IO.println("The bank is open from 9 to 17.");
+    }
+}
+```
+
+```text
+The bank is closed today.
+```
+
+Line 7 holds one case label with two values, `"Saturday"` and `"Sunday"`. The label matches when `day` holds one of the two values [3]. Here `day` holds `"Sunday"`, so the label matches. Java then prints the line after the arrow. Every other day matches the `default` label on line 8 [3], and then the output shows the opening hours.
+
+**Source code** is the text of a program, as you write it. To **compile** means to check source code and turn it into a form that the computer can run. An **error** is a problem that stops code from compiling or running. A **compile error** is an error that Java reports before any line of the program runs.
+
+**Common error:** you write the same value in two case labels, because Sunday needs its own line.
+
+```java
+void main() {
+    String day = "Sunday";
+    switch (day) {
+        case "Saturday", "Sunday" -> IO.println("The bank is closed today.");
+        case "Sunday" -> IO.println("Only the cash machine works today."); // ❌ compile error
+        default -> IO.println("The bank is open from 9 to 17.");
+    }
+}
+```
+
+```text
+Main.java:5: error: duplicate case label
+        case "Sunday" -> IO.println("Only the cash machine works today."); // ❌ compile error
+        ^
+1 error
+error: compilation failed
+```
+
+The first line names line 5 and the kind of error, `duplicate case label`. The next line repeats line 5, and the `^` mark points to the word `case` at the start of the second label. The line `1 error` counts the errors in the file.
+
+The cause: two case labels in one `switch` cannot hold the same value [2], and `"Sunday"` is in both labels. Take `"Sunday"` out of the first label:
+
+```java
+        case "Saturday" -> IO.println("The bank is closed today.");
+```
+
+Your task: in the worked example, change `day` on line 3 from `"Sunday"` to `"Monday"`. Predict the output, and then run the file.
+
+## Give a value with a switch expression
+
+The `switch` statements above print a line for each case. Garden Bank also needs a number for each case: the monthly fee. A **switch expression** is a `switch` that gives a value, such as `int fee = switch (type) { … };` [5]. A value follows each arrow, and the `switch` expression gives the value of the matching case [7].
+
+Now we replace the `? :` fee in the Garden Bank file with a `switch` expression. Find step 6 at the end of `main`. Replace the two lines that declare `isStudent` and `monthlyFee` with the new lines that end with `// NEW`:
+
+```java
+    // 6. Compute
+    int monthlyFee = switch (accountType) { // NEW
+        case "student" -> 0; // NEW
+        case "basic" -> 2; // NEW
+        default -> 5; // NEW
+    }; // NEW
+    balance = balance - monthlyFee; // NEW
+    IO.println("Monthly fee: " + monthlyFee);
+    IO.println("Balance after the fee: " + balance); // NEW
+```
+
+Run the file with `java Main.java`. The output has one new line at the end:
+
+```text
+Garden Bank
+Welcome, student.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+Yearly interest: 4
+Withdrawal: 80
+Balance after the withdrawal: 70
+Good saver: false
+Monthly fee: 0
+Balance after the fee: 70
+```
+
+The first new line declares `monthlyFee`, and the `switch` expression after `=` gives its value. Java compares `accountType` with each case label, in the same way as in a `switch` statement [3]. Lan has a student account, so the first label matches. The `switch` expression then gives 0 [7]. The `default` label gives 5 for every other account, such as a premium account.
+
+Each value after an arrow must fit into the variable, so here each value is an `int` [6]. The line `};` ends the declaration of `monthlyFee`. A declaration such as `int monthlyFee = …;` always ends with `;` [11], and the whole `switch` expression sits before that `;`.
+
+The next new line subtracts the fee from the balance, and the last line prints the new balance. Lan pays no fee, so her balance stays 70.
+
+<Figure title="the fee lines, for two accounts" caption="The switch expression picks the fee, and the subtraction changes the balance by that fee.">
+
+| `accountType` | Label that matches | `monthlyFee` | `balance` after the fee |
+|---|---|---|---|
+| `"student"` | `case "student"` | 0 | 70 |
+| `"premium"` | `default` | 5 | 65 |
+
+</Figure>
+
+**Common error:** you leave out the `;` after the `}` of a `switch` expression.
+
+```java
+void main() {
+    String accountType = "basic";
+    int monthlyFee = switch (accountType) {
+        case "student" -> 0;
+        case "basic" -> 2;
+        default -> 5;
+    } // ❌ compile error
+    IO.println("Monthly fee: " + monthlyFee);
+}
+```
+
+```text
+Main.java:7: error: ';' expected
+    } // ❌ compile error
+     ^
+1 error
+error: compilation failed
+```
+
+The first line names line 7 and the kind of error, `';' expected`. The `^` mark points to the place right after the `}`, where Java expected the `;`. A `switch` statement ends with a `}` alone [1], so learners often make this slip in a `switch` expression.
+
+The cause: the declaration of `monthlyFee` must end with `;` [11], after the `}` of the `switch` expression. Add the `;`:
+
+```java
+    };
+```
+
+Your task: in the Garden Bank file, change `accountType` in step 1 from `"student"` to `"basic"`. Predict the second line and the last two lines of the output, and then run the file.
+
+## Run several steps with yield
+
+Sometimes one case needs several steps before it has its value. Garden Bank drops the fee of a basic account when the balance is 1000 or more. A **block** is a group of statements between `{` and `}`. After an arrow, a case can have a block in place of one value [2]. The **`yield` statement** gives the value of the `switch` expression from inside such a block [8].
+
+A **condition** is an expression that is true or false and decides what runs next. An **`if` statement** is a statement that uses a condition to decide which block runs. The block below holds an `if` statement, as in [[java-conditions-and-if]].
+
+Write this program in a new folder:
+
+```java
+void main() {
+    // 1. Read input
+    String accountType = "basic";
+    int balance = 1200;
+
+    // 2. Compute
+    int monthlyFee = switch (accountType) {
+        case "student" -> 0;
+        case "basic" -> {
+            int fee = 2;
+            if (balance >= 1000) {
+                fee = 0;
+            }
+            yield fee;
+        }
+        default -> 5;
+    };
+
+    // 3. Print
+    IO.println("Monthly fee: " + monthlyFee);
+}
+```
+
+```text
+Monthly fee: 0
+```
+
+Step 1 sets up a basic account with a balance of 1200. In step 2, the label `case "basic"` on line 9 matches, so Java runs the block from line 9 to line 15 [7]. Line 10 sets `fee` to 2. The condition `balance >= 1000` on line 11 is `true` [13], so line 12 changes `fee` to 0.
+
+Line 14 is the `yield` statement. Java computes the value after `yield`, here 0, and that value becomes the value of the whole `switch` expression [8]. So `monthlyFee` gets 0, and step 3 prints `Monthly fee: 0`. The other two cases still give one value after the arrow, as in the last section.
+
+<Figure title="the basic case, step by step" caption="The block changes fee first, and yield then gives its value to monthlyFee.">
+
+| Step | Line | `fee` | `monthlyFee` |
+|---|---|---|---|
+| 1 | `int fee = 2;` | 2 | no value yet |
+| 2 | `fee = 0;` | 0 | no value yet |
+| 3 | `yield fee;` | 0 | 0 |
+
+</Figure>
+
+**Common error:** you end the case block without a `yield` statement.
+
+```java
+void main() {
+    String accountType = "basic";
+    int balance = 1200;
+    int monthlyFee = switch (accountType) {
+        case "student" -> 0;
+        case "basic" -> {
+            int fee = 2;
+            if (balance >= 1000) {
+                fee = 0;
+            }
+        } // ❌ compile error
+        default -> 5;
+    };
+    IO.println("Monthly fee: " + monthlyFee);
+}
+```
+
+```text
+Main.java:11: error: switch rule completes without providing a value
+        } // ❌ compile error
+        ^
+  (switch rules in switch expressions must either provide a value or throw)
+1 error
+error: compilation failed
+```
+
+The first line names line 11 and the kind of error: the case block ends, but it gives no value. The `^` mark points to the `}` that ends the block. The line in round brackets says what each case of a `switch` expression must do: give a value, or throw. A later lesson explains the word `throw`.
+
+The cause: a case block in a `switch` expression must not reach its `}` without a `yield` [6]. Add the `yield` statement as the last line of the block:
+
+```java
+            yield fee;
+```
+
+Your task: in the worked example, change `balance` on line 4 from 1200 to 900. Predict the output, and then run the file.
+
+## The case: form and break
+
+Java also has a second form of `switch`. In the **`case:` form**, a colon follows each label, and no arrow [2]. The `case:` form is the traditional form, and the arrow form is the newer one [10]. You will see the `case:` form in code that other people wrote, so you need to know how it runs.
+
+**Fall-through** means that Java continues from the code of one case into the code of the next case. The program below uses the `case:` form for the welcome line, with a student account. What will this program print? Decide before you read on.
+
+```java
+void main() {
+    String accountType = "student";
+    switch (accountType) {
+        case "student":
+            IO.println("Welcome, student."); // ❌ compiles, but wrong
+        case "basic":
+            IO.println("Welcome to your basic account.");
+        default:
+            IO.println("Welcome to your account.");
+    }
+}
+```
+
+```text
+Welcome, student.
+Welcome to your basic account.
+Welcome to your account.
+```
+
+The cause: in the `case:` form, Java runs every statement after the matching label, also the statements after the next labels [4].
+
+The label on line 4 matches `"student"`, so Java runs line 5. Then Java continues into line 7 and line 9, because the labels on lines 6 and 8 do not stop it. So the output shows all three welcome lines. The `case:` form falls through, and the arrow form does not [10].
+
+> **Common mistake:** you may think that a `case ->` falls through to the next case, like a `case:` without `break`. In fact, an arrow case runs only its own code.
+
+Here is the fixed version, in the arrow form that the Garden Bank file uses:
+
+```java
+void main() {
+    String accountType = "student";
+    switch (accountType) {
+        case "student" -> IO.println("Welcome, student.");
+        case "basic" -> IO.println("Welcome to your basic account.");
+        default -> IO.println("Welcome to your account.");
+    }
+}
+```
+
+```text
+Welcome, student.
+```
+
+In the arrow form, Java runs the code after the arrow of the matching label, and nothing else [4]. So only line 4 prints, and lines 5 and 6 do not run.
+
+Code in the `case:` form stops the fall-through with a `break` statement at the end of each case. A `break` statement ends the `switch` statement at once [9]:
+
+```java
+void main() {
+    String accountType = "student";
+    switch (accountType) {
+        case "student":
+            IO.println("Welcome, student.");
+            break;
+        case "basic":
+            IO.println("Welcome to your basic account.");
+            break;
+        default:
+            IO.println("Welcome to your account.");
+    }
+}
+```
+
+```text
+Welcome, student.
+```
+
+The `break` on line 6 ends the `switch` right after the student's line, so lines 7 to 11 do not run. The last case needs no `break`, because the `switch` statement ends after its last statement [4].
+
+<CompareStacks
+  title="accountType is student"
+  caption="All three forms match the same label. Only the case: form without break continues into the next cases."
+  columns={[
+    {
+      title: 'case: without break',
+      layers: [
+        { label: 'case "student"', sub: 'prints the student line' },
+        { label: 'other cases', sub: 'run too', tone: 'attention' },
+      ],
+    },
+    {
+      title: 'case: with break',
+      layers: [
+        { label: 'case "student"', sub: 'prints the student line' },
+        { label: 'break', sub: 'ends the switch' },
+        { label: 'other cases', sub: 'skipped', muted: true },
+      ],
+    },
+    {
+      title: 'case ->',
+      layers: [
+        { label: 'case "student"', sub: 'prints the student line' },
+        { label: 'other cases', sub: 'skipped', muted: true },
+      ],
+    },
+  ]}
+/>
+
+Your task: in the wrong version, change `accountType` on line 2 from `"student"` to `"basic"`. Predict the output, and then run the file.
+
+## Summary
+
+- A `switch` statement compares one value with its case labels and runs the code of the label that matches.
+- One case label can hold several values, such as `case "Saturday", "Sunday"`, and the `default` label matches every other value.
+- A `switch` expression gives a value, such as a monthly fee of 0, 2 or 5, and its declaration ends with `};`.
+- In a case block of a `switch` expression, `yield` gives the value of the whole `switch` expression.
+- A `case ->` runs only its own code, but a `case:` without `break` falls through into the next cases.
+- A `break` at the end of each case stops the fall-through in the `case:` form.
+
+## Check yourself
+
+1. (Objective 3) What does this program print?
+
+   ```java
+   void main() {
+       String accountType = "student";
+       switch (accountType) {
+           case "student" -> IO.println("Welcome, student.");
+           case "basic" -> IO.println("Welcome to your basic account.");
+           default -> IO.println("Welcome to your account.");
+       }
+       IO.println("Done.");
+   }
+   ```
+
+2. (Objective 4) Minh writes this program for the fee of a basic account, and he expects `Monthly fee: 2`. Find the bug, say what the program prints, and write the fixed `switch`.
+
+   ```java
+   void main() {
+       String accountType = "basic";
+       int monthlyFee = 0;
+       switch (accountType) {
+           case "student":
+               monthlyFee = 0;
+           case "basic":
+               monthlyFee = 2;
+           default:
+               monthlyFee = 5;
+       }
+       IO.println("Monthly fee: " + monthlyFee);
+   }
+   ```
+
+3. (Objective 2) What does this program print?
+
+   ```java
+   void main() {
+       String accountType = "basic";
+       int balance = 800;
+       int monthlyFee = switch (accountType) {
+           case "student" -> 0;
+           case "basic" -> {
+               int fee = 2;
+               if (balance >= 1000) {
+                   fee = 0;
+               }
+               yield fee;
+           }
+           default -> 5;
+       };
+       balance = balance - monthlyFee;
+       IO.println("Monthly fee: " + monthlyFee);
+       IO.println("Balance after the fee: " + balance);
+   }
+   ```
+
+4. (Objective 2) In [[java-arithmetic-and-integer-division]], you saw that a division of two `int` values cuts off the fraction. What does this program print?
+
+   ```java
+   void main() {
+       String accountType = "basic";
+       int balance = 150;
+       int ratePercent = switch (accountType) {
+           case "student" -> 1;
+           case "basic" -> 3;
+           default -> 5;
+       };
+       int interest = balance * ratePercent / 100;
+       IO.println("Yearly interest: " + interest);
+   }
+   ```
+
+5. (Objective 1) What does this program print?
+
+   ```java
+   void main() {
+       String day = "Monday";
+       switch (day) {
+           case "Saturday", "Sunday" -> IO.println("The bank is closed today.");
+           case "Friday" -> IO.println("The bank closes at 15 today.");
+       }
+       IO.println("Have a good day.");
+   }
+   ```
+
+## Answers
+
+1. The program prints two lines:
+
+   ```text
+   Welcome, student.
+   Done.
+   ```
+
+   The label `case "student"` matches, and an arrow case runs only its own code [4]. So the other two welcome lines do not print.
+
+2. The bug is the missing `break` at the end of each case. The label `case "basic"` matches, and then Java falls through into the `default` code [4]. So the fee ends as 5:
+
+   ```text
+   Monthly fee: 5
+   ```
+
+   Write the `switch` in the arrow form, so that each case runs only its own line [4]:
+
+   ```java
+       switch (accountType) {
+           case "student" -> monthlyFee = 0;
+           case "basic" -> monthlyFee = 2;
+           default -> monthlyFee = 5;
+       }
+   ```
+
+   With the fix, the program prints `Monthly fee: 2`.
+
+3. The program prints two lines:
+
+   ```text
+   Monthly fee: 2
+   Balance after the fee: 798
+   ```
+
+   The condition `800 >= 1000` is `false` [13], so `fee` stays 2. Then `yield` gives 2 to the `switch` expression [8].
+
+4. The program prints one line:
+
+   ```text
+   Yearly interest: 4
+   ```
+
+   The `switch` expression gives 3 for a basic account [7]. Then `150 * 3 / 100` is `450 / 100`. Integer division rounds toward 0 [12], so the interest is 4.
+
+5. The program prints one line:
+
+   ```text
+   Have a good day.
+   ```
+
+   No case label matches `"Monday"`, and the `switch` statement has no `default` label, so it runs none of its cases [4].
+
+## Practice
+
+1. In the Garden Bank file, add a youth account, `"youth"`, that gets the same welcome line and the same fee as a student account. Run the file with `accountType` set to `"youth"`.
+
+   Hint: add `"youth"` to the label `case "student"` in both switches, with a comma between the two values.
+
+2. In the Garden Bank file, a basic account with a balance of 1000 or more pays no monthly fee. Change the `"basic"` case of the fee `switch` expression so that it checks the balance. Run the file with a basic account.
+
+   Hint: write a block after the arrow of `case "basic"`, as in the section about `yield`, and end the block with a `yield` statement.
+
+3. Write a new program for the closing hour of Garden Bank. A `switch` expression over a `String` variable `day` gives 12 for Saturday, 0 for Sunday and 17 for every other day. Print `Closed today.` when the hour is 0, and print the closing hour for every other day.
+
+   Hint: use the `default` label for the five other days, and then test the hour in an `if` / `else` statement.
+
+Previous: [[java-short-circuit-conditions]]
+
+Next: [[java-loops]]

@@ -1,0 +1,554 @@
+---
+title: 'Variables and primitive types'
+slug: java-variables-and-types
+maturity: seedling
+topics: [java-course, variables]
+planted: '2027-01-02'
+tended: '2027-01-02'
+confidence: low
+citations:
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.7'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.5'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.1'
+draft: true
+---
+
+The file `Main.java` from [[java-common-problems]] shows the same three lines to every customer of Garden Bank. In this lesson, we make the program remember the name of one customer, Lan, and the amount of money in her account. Then we add a deposit of 50 and show the new amount.
+
+You will be able to:
+
+1. write a variable of type `int`, `boolean` or `String`, and print its value.
+2. predict the value of a variable after an assignment such as `balance = balance + 50`.
+3. fix a compile error where a value does not match the type of its variable.
+4. write a local variable with `var`, and name the type that Java gives it.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| variable | a name that holds a value | `balance` |
+| value | a single piece of data, such as a number or a piece of text | `100` |
+| type | the kind of value that a variable can hold, such as a whole number or text | `int` |
+| primitive type | a type whose value sits directly in the variable, such as `int`, `long`, `double`, `boolean` or `char` | `boolean` |
+| boolean | a value that is either true or false | `true` |
+| string | a value that holds a sequence of characters | `"Lan"` |
+| expression | a piece of code that produces a value | `balance + 50` |
+
+Before this lesson, read [[java-common-problems]].
+
+## Store a whole number in an int variable
+
+A **value** is a single piece of data, such as a number or a piece of text. A program often needs to remember a value and use it later. A **variable** is a name that holds a value. Garden Bank needs one variable for the money in Lan's account.
+
+A **type** is the kind of value that a variable can hold, such as a whole number or text. Every variable in Java has a type [1]. The type `int` holds a whole number from -2147483648 to 2147483647 [2].
+
+Now we add the variable `balance` to `Main.java` from [[java-common-problems]]. A **comment** is text in the file that Java ignores [3]. Each new line ends with the comment `// NEW`, so you can see what changed:
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Read input
+    int balance = 100; // NEW
+
+    // 2. Print
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+    IO.println("Balance: " + balance); // NEW
+}
+```
+
+To **run** a program means to start a program and let it do its work. To **print** means to show text as the program runs. Save the file, and run it with `java Main.java`. The **output** (the text that a program prints) has one new line at the end:
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+Balance: 100
+```
+
+A **statement** is one complete step in a program. Line 11 is a **variable declaration** (a statement that gives a new variable its type and its name). The declaration `int balance = 100;` has four parts: the type `int`, the name `balance`, the sign `=` and the value `100`. The `=` sign stores the value 100 in `balance`, so the variable holds a value from the start.
+
+The file also has new numbered comments. The comment `// 1. Read input` marks the line that sets up the data, and `// 2. Print` marks the lines that show the result. Each new example of the Garden Bank file in this lesson uses the same numbered comments. The copies that show a mistake and its fix leave these comments out.
+
+A **string** is a value that holds a sequence of characters, such as `"Balance: "`. An **expression** is a piece of code that produces a value. On line 17, the expression `"Balance: " + balance` has a string on its left side. When one side of `+` is a string, Java turns the other side into a string and joins the two strings [4]. So the expression produces the string `Balance: 100`, and `IO.println` prints it.
+
+The type `int` is a **primitive type** (a type whose value sits directly in the variable, such as `int`, `long`, `double`, `boolean` or `char`) [5]. A variable of a primitive type always holds a value of that exact type [6]. So `balance` always holds an `int` value. The lesson uses two primitive types, `int` and `boolean`.
+
+**Source code** is the text of a program, as you write it. To **compile** means to check source code and turn it into a form that the computer can run. The **compiler** is the part of Java that compiles source code. An **error** is a problem that stops code from compiling or running. A **compile error** is an error that Java reports before any line of the program runs.
+
+A **block** is a group of statements between the curly brackets `{` and `}`. A variable that you declare in a block exists only from its declaration to the end of that block [7].
+
+**Common error:** you use a variable on a line above its declaration. In the file below, the print line for the balance comes before the declaration:
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+    IO.println("Balance: " + balance); // ❌ compile error
+    int balance = 100;
+}
+```
+
+```text
+Main.java:13: error: cannot find symbol
+    IO.println("Balance: " + balance); // ❌ compile error
+                             ^
+  symbol:   variable balance
+  location: class Main
+1 error
+error: compilation failed
+```
+
+The first line gives the file, the line number and the kind of error: on line 13, the compiler cannot find a name. The `^` mark points to the name `balance`, and the `symbol:` line names it as an unknown variable. The `location:` line names the place where the compiler looked for the name.
+
+The cause: on line 13, `balance` does not exist yet, because its declaration comes later in the block [7]. Move the declaration from line 14 to line 13, above the print line:
+
+```java
+    int balance = 100;
+```
+
+Your task: change the value of `balance` on line 11 from 100 to 250. Before you run the file, write down the last line of the output.
+
+## Store true or false in a boolean variable
+
+Some values are not numbers. A bank is open or closed, and an account is a student account or not. A **boolean** is a value that is either true or false. The type `boolean` has exactly two values, `true` and `false` [5].
+
+Write this program in a new `Main.java`, in a new folder, so that the Garden Bank file stays as it is:
+
+```java
+void main() {
+    // 1. Read input
+    boolean isOpen = true;
+    boolean isStudent = false;
+
+    // 2. Print
+    IO.println("Open today: " + isOpen);
+    IO.println("Student account: " + isStudent);
+}
+```
+
+```text
+Open today: true
+Student account: false
+```
+
+Lines 3 and 4 declare two variables of the type `boolean`. Each value is the word `true` or the word `false`, with no quotes around it. Lines 7 and 8 join each value to a string with `+` [4], so the output shows the words `true` and `false`.
+
+The type `boolean` is a primitive type, like `int` [5]. A later lesson uses `boolean` values to decide which code runs.
+
+Your task: change the value of `isOpen` on line 3 to `false`. Predict the first line of the output, and then run the program.
+
+## Store text in a String variable
+
+A customer has a name, and a name is text. The type `String`, with a capital `S`, holds a string. `String` is not one of the primitive types [5]. A later lesson explains what kind of type `String` is.
+
+A **string literal** is a string that you write in the code between double quotes. A string literal always has the type `String` [8]. Now we add the owner of the account to `Main.java`:
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Read input
+    String owner = "Lan"; // NEW
+    int balance = 100;
+
+    // 2. Print
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+    IO.println("Owner: " + owner); // NEW
+    IO.println("Balance: " + balance);
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+```
+
+Line 11 declares `owner` with the type `String` and the string literal `"Lan"`. The quotes mark where the string literal starts and ends, and they are not part of the value. So line 18 prints `Owner: Lan`, with no quotes. Line 18 joins two strings with `+` [4].
+
+**Common error:** you put quotes around a number for an `int` variable.
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    String owner = "Lan";
+    int balance = "100"; // ❌ compile error
+
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+    IO.println("Owner: " + owner);
+    IO.println("Balance: " + balance);
+}
+```
+
+```text
+Main.java:11: error: incompatible types: String cannot be converted to int
+    int balance = "100"; // ❌ compile error
+                  ^
+1 error
+error: compilation failed
+```
+
+The first line gives the file, the line number 11 and the kind of error, `incompatible types`. The rest of the first line says why: `String cannot be converted to int`. The value `"100"` is a string literal, so its type is `String` [8], but `balance` has the type `int`. The `^` mark points to the start of the value that does not fit.
+
+The cause: Java checks each value that you store in a variable against the type of the variable, usually when it compiles the file [1]. Write the number without quotes:
+
+```java
+    int balance = 100;
+```
+
+Your task: change the value of `owner` from `"Lan"` to `"Minh"`. Predict the fourth line of the output, and then run the file.
+
+## Change a value with an assignment
+
+An **assignment** is a statement that stores a new value in a variable that already exists. An assignment is one way to change the value of a variable [1]. Lan now makes a deposit of 50, so her balance must change.
+
+Now we add the deposit to `Main.java`. Lines 22 and 23 are new. Before you run the file, decide: does line 22 compile? If it compiles, what does line 23 print?
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Read input
+    String owner = "Lan";
+    int balance = 100;
+
+    // 2. Print
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+    IO.println("Owner: " + owner);
+    IO.println("Balance: " + balance);
+
+    // 3. Compute
+    balance = balance + 50; // NEW
+    IO.println("Balance after the deposit: " + balance); // NEW
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+```
+
+Line 22 compiles, and the balance goes from 100 to 150. On line 22, Java first computes the expression on the right side of `=`, `balance + 50`. The variable `balance` still holds 100. The `+` between two numbers adds them, so the right side gives 150 [9]. Then Java stores 150 in `balance` [10]. The old value, 100, is gone.
+
+<Figure title="balance, step by step" caption="The right side uses the old value 100. Only the last step changes balance.">
+
+| Step | Line | What Java does | `balance` |
+|---|---|---|---|
+| 1 | `int balance = 100;` | stores 100 in `balance` | 100 |
+| 2 | `balance = balance + 50;` | computes the right side: 100 + 50 gives 150 | 100 |
+| 3 | `balance = balance + 50;` | stores 150 in `balance` | 150 |
+
+</Figure>
+
+In mathematics, `balance = balance + 50` is false for every number. In Java, the same line is a step with a fixed order. Java computes the right side, and then it stores the result in the variable on the left [10]. Line 23 then prints the new value, 150.
+
+> **Common mistake:** you may think that `balance = balance + 50` is a false equation, because no number equals itself plus 50. In fact, `=` is a step: Java computes the right side first, and then it stores the result in the variable on the left.
+
+A reader who sees `=` as the sign of an equation may think that the two sides can swap places. Here is line 22 with its two sides swapped:
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    String owner = "Lan";
+    int balance = 100;
+
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+    IO.println("Owner: " + owner);
+    IO.println("Balance: " + balance);
+
+    balance + 50 = balance; // ❌ compile error
+    IO.println("Balance after the deposit: " + balance);
+}
+```
+
+```text
+Main.java:19: error: unexpected type
+    balance + 50 = balance; // ❌ compile error
+            ^
+  required: variable
+  found:    value
+1 error
+error: compilation failed
+```
+
+The cause: the left side of `=` must be a variable, because Java stores the result there [11].
+
+Here is the fixed version, with the variable `balance` on the left of `=`:
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    String owner = "Lan";
+    int balance = 100;
+
+    IO.println("Garden Bank");
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+    IO.println("Owner: " + owner);
+    IO.println("Balance: " + balance);
+
+    balance = balance + 50;
+    IO.println("Balance after the deposit: " + balance);
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+```
+
+Read the error message again. The `required:` line asks for a variable on the left of `=`, and the `found:` line says that `balance + 50` gives a value.
+
+Your task: change the deposit on line 19 from 50 to 75. Predict the last line of the output, and then run the file.
+
+## Let Java choose the type with var
+
+A **method** is a named block of code that belongs to a class or an object. A later lesson explains classes and objects. A **local variable** is a variable that you declare in the block of a method, such as `main`. Every variable in this lesson is a local variable of `main`.
+
+In a local variable declaration, you can write the word `var` in place of the type [12]. Then Java takes the type of the variable from the expression after `=` [13]. Now we give the bank's name its own variable, with `var`:
+
+```java
+/* Garden Bank: a program that prints the lines
+   that a new customer sees first. */
+// A second method, which prints the opening hours.
+void printOpeningHours() {
+    IO.println("Open from 9 to 17.");
+}
+
+// The main method. Its block runs from { to }.
+void main() {
+    // 1. Read input
+    var bankName = "Garden Bank"; // NEW
+    String owner = "Lan";
+    int balance = 100;
+
+    // 2. Print
+    IO.println(bankName); // NEW
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+    IO.println("Owner: " + owner);
+    IO.println("Balance: " + balance);
+
+    // 3. Compute
+    balance = balance + 50;
+    IO.println("Balance after the deposit: " + balance);
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+```
+
+Line 11 declares `bankName` with `var`. The expression after `=` is the string literal `"Garden Bank"`, and a string literal has the type `String` [8]. So Java gives `bankName` the type `String` [13]. Line 16 prints the value of `bankName`, so the output is the same as before.
+
+In the same way, `var count = 1;` gives `count` the type `int` [13]. A declaration with `var` must have a value after `=`, because Java needs that value to know the type. So a declaration such as `var total;` is a compile error [12].
+
+The word `var` does not make a variable that can hold a value of any type. The variable gets one type when Java compiles the file, and every later assignment must fit that type [1].
+
+**Common error:** you store a number in a variable that `var` gave the type `String`.
+
+```java
+void main() {
+    var bankName = "Garden Bank";
+    bankName = 5; // ❌ compile error
+    IO.println(bankName);
+}
+```
+
+```text
+Main.java:3: error: incompatible types: int cannot be converted to String
+    bankName = 5; // ❌ compile error
+               ^
+1 error
+error: compilation failed
+```
+
+The message names line 3 and the kind of error, `incompatible types`. The detail `int cannot be converted to String` names both types: the value `5` has the type `int`, and `bankName` has the type `String`. So the message also shows the type that Java gave to `bankName`. The `^` mark points to the value `5`.
+
+The cause: `bankName` has the type `String`, so an assignment to it must store a `String` value [1]. Store a string literal instead:
+
+```java
+    bankName = "Garden Bank of Hanoi";
+```
+
+Your task: change line 12 from `String owner = "Lan";` to `var owner = "Lan";`. Predict whether the output changes, and then run the file.
+
+## Summary
+
+- A variable is a name that holds a value, and every variable in Java has a type.
+- The types `int` and `boolean` are primitive types, and the type `String` holds text.
+- A value must fit the type of its variable, or Java reports a compile error such as `incompatible types`.
+- An assignment computes the right side of `=` first and then stores the result in the variable on the left.
+- The line `balance = balance + 50` is a step, not an equation, so the balance goes from 100 to 150.
+- With `var`, Java takes the type of a local variable from the expression after `=`.
+
+## Check yourself
+
+1. (Objective 1) Write three declarations, each with a type that fits and a full name. The first one holds the number of deposits, `3`. The second one holds whether the account is frozen, `false`. The third one holds the city of the bank, `"Hanoi"`. Then write one line that prints the city.
+2. (Objective 2) In [[java-closer-look]], you wrote comments with `//`. What does this program print?
+
+   ```java
+   void main() {
+       int balance = 100;
+       balance = balance + 20;
+       // balance = balance + 30;
+       IO.println("Balance: " + balance);
+   }
+   ```
+
+3. (Objective 2) Lan thinks that `balance = balance + 20` cannot be right, because no number equals itself plus 20. So she writes this program for a deposit of 20, and she expects to see `120`. Find the mistake in her program, and say what the program prints.
+
+   ```java
+   void main() {
+       int balance = 100;
+       int newBalance = balance + 20;
+       IO.println("Balance after the deposit: " + balance);
+   }
+   ```
+
+4. (Objective 3) Which error does Java report for this program? Write the fixed line.
+
+   ```java
+   void main() {
+       int balance = "150";
+       IO.println("Balance: " + balance);
+   }
+   ```
+
+5. (Objective 4) Which type does Java give each variable: `var depositCount = 3;`, `var isFrozen = false;` and `var city = "Hanoi";`?
+
+## Answers
+
+1. `int depositCount = 3;`, `boolean isFrozen = false;`, `String city = "Hanoi";` and `IO.println("City: " + city);`. Each type fits its value: a whole number, one of the two `boolean` values [5] and a string literal [8].
+2. The program prints one line:
+
+   ```text
+   Balance: 120
+   ```
+
+   Line 4 is a comment, and Java ignores a comment [3]. So only one deposit of 20 happens.
+
+3. Line 3 stores 120 in `newBalance`, but `balance` still holds 100. So the program prints this line:
+
+   ```text
+   Balance after the deposit: 100
+   ```
+
+   The fix is `balance = balance + 20;` in place of line 3, because Java computes the right side first and then stores 120 in `balance` [10].
+
+4. Java reports `incompatible types`:
+
+   ```text
+   Main.java:2: error: incompatible types: String cannot be converted to int
+       int balance = "150";
+                     ^
+   1 error
+   error: compilation failed
+   ```
+
+   The value `"150"` is a string literal of the type `String` [8], and it does not fit the type `int`. The fixed line is `int balance = 150;`.
+
+5. `depositCount` gets `int`, `isFrozen` gets `boolean` and `city` gets `String`. With `var`, the type comes from the expression after `=` [13]. The value `3` has the type `int` [14], `false` is a `boolean` value [5], and a string literal has the type `String` [8].
+
+## Practice
+
+1. Add a variable `isStudent` with the value `false` to the Garden Bank file, and declare it with `var`. Print it after the balance as `Student account: false`.
+
+   Hint: put the declaration under `// 1. Read input`, and join the text and the value with `+` in the print line.
+
+2. Add a second deposit of 25 after the first one, and print the balance after each deposit. Then print one more line, such as `Lan now has 175.`, with the name from `owner`.
+
+   Hint: write a second assignment with the same shape as the first deposit, and use `+` three times in the last print line.
+
+3. Write a new program for a second customer, Minh, who has 40 and makes a deposit of 60. Use `var` for every variable, and print the name and the balance before and after the deposit.
+
+   Hint: before you run the program, write down the type that Java gives each variable.
+
+Previous: [[java-common-problems]]
+
+Next: [[java-arithmetic-and-integer-division]]
