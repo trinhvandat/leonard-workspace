@@ -1,0 +1,476 @@
+---
+title: 'Conditions with if and else'
+slug: java-conditions-and-if
+maturity: seedling
+topics: [java-course, conditions]
+planted: '2027-01-02'
+tended: '2027-01-02'
+confidence: low
+citations:
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.9'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.9.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.9.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.24'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.5'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.1'
+draft: true
+---
+
+At the end of [[java-arithmetic-and-integer-division]], Lan has 150 in her account at Garden Bank. Now she wants to withdraw 80, and the bank must refuse every withdrawal that is larger than her balance. In this lesson, we add a check that allows the withdrawal or refuses it.
+
+You will be able to:
+
+1. write a comparison of two numbers, and predict its value.
+2. write an `if` / `else` statement that refuses a withdrawal larger than the balance.
+3. fix a condition that uses `=` where it needs `==`.
+4. predict the value of two conditions that `&&` or `||` joins.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| boolean | a value that is either true or false | `true` |
+| expression | a piece of code that produces a value | `amount <= balance` |
+| condition | an expression that is true or false and decides what runs next | `if (amount <= balance)` |
+| statement | one complete step in a program | `balance = balance - amount;` |
+| variable | a name that holds a value | `isFrozen` |
+| compile error | an error that Java reports before any line of the program runs | `'(' expected` |
+
+Before this lesson, read [[java-variables-and-types]].
+
+## Compare two values
+
+A **value** is a single piece of data, such as a number or a piece of text. A **variable** is a name that holds a value. A **type** is the kind of value that a variable can hold, such as a whole number or text. A **boolean** is a value that is either true or false. The type `boolean` has two possible values, `true` and `false` [11].
+
+An **expression** is a piece of code that produces a value. An **operator** is a sign, such as `+` or `-`, that works on the values at its two sides and produces a new value. A **comparison operator** is an operator that compares two values and produces a boolean. Java has six comparison operators for numbers. The operators `<`, `<=`, `>` and `>=` check which value is smaller or larger [2]. The operator `==` checks that two values are equal, and `!=` checks that they are not equal [4].
+
+Lan wants to withdraw 80 from her balance of 150. Write this program in a new `Main.java`, in a new folder, so that the Garden Bank file stays as it is:
+
+```java
+void main() {
+    // 1. Read input
+    int balance = 150;
+    int amount = 80;
+
+    // 2. Compute
+    boolean isLess = amount < balance;
+    boolean isLessOrEqual = amount <= balance;
+    boolean isGreater = amount > balance;
+    boolean isGreaterOrEqual = amount >= balance;
+    boolean isEqual = amount == balance;
+    boolean isNotEqual = amount != balance;
+
+    // 3. Print
+    IO.println("amount < balance: " + isLess);
+    IO.println("amount <= balance: " + isLessOrEqual);
+    IO.println("amount > balance: " + isGreater);
+    IO.println("amount >= balance: " + isGreaterOrEqual);
+    IO.println("amount == balance: " + isEqual);
+    IO.println("amount != balance: " + isNotEqual);
+}
+```
+
+```text
+amount < balance: true
+amount <= balance: true
+amount > balance: false
+amount >= balance: false
+amount == balance: false
+amount != balance: true
+```
+
+To **run** a program means to start a program and let it do its work. To **print** means to show text as the program runs. Run the file with `java Main.java`. The **output** (the text that a program prints) has six lines, one for each print line in step 3.
+
+Step 1 sets up the balance and the amount of the withdrawal. Step 2 has six lines, and each line compares `amount` with `balance`. A comparison with one of the six operators always produces a value of the type `boolean` [1] [3]. So each result goes into a `boolean` variable.
+
+Line 7 asks whether 80 is less than 150, and the answer is `true` [2]. Line 8 uses `<=`, which means "less than or equal to". The operator `<=` gives `true` when the left value is less than the right value or equal to it [2]. Lines 9 and 10 ask the opposite questions, so both give `false`.
+
+Lines 11 and 12 compare for equality. The operator `==` has two equals signs, and it gives `true` only when the two values are equal [4]. The numbers 80 and 150 are not equal, so `isEqual` is `false` and `isNotEqual` is `true`. Step 3 prints each result, so the output shows the words `true` and `false`.
+
+A **condition** is an expression that is true or false and decides what runs next. Each comparison in step 2 can be a condition. The next section uses `amount <= balance` as the condition that decides whether Lan gets her money.
+
+Your task: change `amount` on line 4 from 80 to 150. Before you run the file, write down which lines of the output change.
+
+## Choose a path with if and else
+
+A program often has to choose between two paths. Garden Bank gives Lan her money only when the amount is not more than the balance. Otherwise, the bank prints a refusal.
+
+A **statement** is one complete step in a program. A **block** is a group of statements between the curly brackets `{` and `}`. An **`if` statement** is a statement that uses a condition to decide which block runs.
+
+Now we add the withdrawal to `Main.java` from [[java-arithmetic-and-integer-division]]. Add these lines to the end of `main`, below the line that prints the yearly interest. Each new line ends with `// NEW`:
+
+```java
+    // 4. Validate
+    int amount = 80; // NEW
+    if (amount <= balance) { // NEW
+        balance = balance - amount; // NEW
+        IO.println("Withdrawal: " + amount); // NEW
+    } else { // NEW
+        IO.println("Refused: the balance is too small."); // NEW
+    } // NEW
+    IO.println("Balance after the withdrawal: " + balance); // NEW
+```
+
+Run the file with `java Main.java`. The output now has two new lines at the end:
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+Yearly interest: 4
+Withdrawal: 80
+Balance after the withdrawal: 70
+```
+
+The new `if` statement starts with the word `if`. After `if` comes the condition, `amount <= balance`, in round brackets [5]. The condition of an `if` statement must have the type `boolean` [5]. Then come two blocks, with the word `else` between them.
+
+Java first computes the condition [6]. Here `amount` is 80 and `balance` is 150, so `amount <= balance` is `true`. When the condition is `true`, Java runs the first block, the one before `else` [6]. The first block subtracts 80 from the balance and prints `Withdrawal: 80`. In that case, the block after `else` does not run [6].
+
+When the condition is `false`, Java runs the second block, the one after `else` [6]. Only one of the two blocks runs [6]. After the `if` statement, the program goes on with the next line. So the last print line runs on both paths, and here it shows the new balance, 70.
+
+<CompareStacks
+  title="two amounts, two paths"
+  caption="The condition picks one of the two blocks. Only the first block changes the balance."
+  columns={[
+    {
+      title: 'amount is 80',
+      layers: [
+        { label: '80 <= 150', sub: 'true', tone: 'highlight' },
+        { label: 'first block', sub: 'balance = 150 - 80' },
+        { label: 'balance', sub: '70' },
+      ],
+    },
+    {
+      title: 'amount is 200',
+      layers: [
+        { label: '200 <= 150', sub: 'false', tone: 'highlight' },
+        { label: 'second block', sub: 'prints the refusal' },
+        { label: 'balance', sub: 'still 150' },
+      ],
+    },
+  ]}
+/>
+
+An `if` statement can also have no `else` part. When its condition is `false`, Java then takes no further action in the `if` statement [7], and the program goes on with the next line.
+
+**Source code** is the text of a program, as you write it. To **compile** means to check source code and turn it into a form that the computer can run. An **error** is a problem that stops code from compiling or running. A **compile error** is an error that Java reports before any line of the program runs.
+
+**Common error:** you leave out the round brackets around the condition.
+
+```java
+void main() {
+    int balance = 150;
+    int amount = 80;
+    if amount <= balance { // ❌ compile error
+        balance = balance - amount;
+        IO.println("Withdrawal: " + amount);
+    } else {
+        IO.println("Refused: the balance is too small.");
+    }
+    IO.println("Balance after the withdrawal: " + balance);
+}
+```
+
+```text
+Main.java:4: error: '(' expected
+    if amount <= balance { // ❌ compile error
+      ^
+Main.java:4: error: ')' expected
+    if amount <= balance { // ❌ compile error
+                        ^
+2 errors
+error: compilation failed
+```
+
+The message holds two errors, and both name line 4. The first error, `'(' expected`, says that Java expected a `(` at the place of the `^` mark, right after the word `if`. The second error, `')' expected`, says that Java expected a `)` right before the `{`. The line `2 errors` counts both errors, but one slip causes them.
+
+The cause: the condition of an `if` statement must sit in round brackets [5]. Put `(` and `)` around the condition:
+
+```java
+    if (amount <= balance) {
+```
+
+Your task: in the Garden Bank file, change `amount` in the new lines from 80 to 150. Predict the last two lines of the output, and then run the file.
+
+## Compare with ==, not with =
+
+The sign `=` and the operator `==` look alike, but they do different work. An **assignment** is a statement that stores a new value in a variable that already exists, such as `balance = balance - amount;`. You saw assignments in [[java-variables-and-types]]: the sign `=` stores the value of its right side in the variable on its left side [13]. The operator `==` compares two values and gives a boolean [3].
+
+Garden Bank can freeze an account, and then the bank refuses every withdrawal. The program below has a `boolean` variable, `isFrozen`, which holds `false`. The account is not frozen, so the program should print `The account is open.` first. What will this program print? Decide before you read on.
+
+```java
+void main() {
+    boolean isFrozen = false;
+    if (isFrozen = true) { // ❌ compiles, but wrong
+        IO.println("Refused: the account is frozen.");
+    } else {
+        IO.println("The account is open.");
+    }
+    IO.println("isFrozen: " + isFrozen);
+}
+```
+
+```text
+Refused: the account is frozen.
+isFrozen: true
+```
+
+The cause: `isFrozen = true` is an assignment, so it stores `true` in `isFrozen`, and its value is the new value of the variable, `true` [8].
+
+Inside the round brackets, the assignment works as an expression: it produces a value, like `amount <= balance`. The value of an assignment is the value of the variable after the assignment [8]. So the condition is `true` every time, whatever value `isFrozen` held before. The last line shows the second problem: the condition changed `isFrozen` to `true`.
+
+<Figure title="isFrozen, step by step" caption="The condition itself stores true in step 2, so the first block runs.">
+
+| Step | Code | What Java does | `isFrozen` |
+|---|---|---|---|
+| 1 | `boolean isFrozen = false;` | stores `false` in `isFrozen` | `false` |
+| 2 | `isFrozen = true` in the condition | stores `true` in `isFrozen`; the condition is `true` | `true` |
+| 3 | the first block | prints the refusal | `true` |
+
+</Figure>
+
+> **Common mistake:** you may think that `=` compares two values, as in `if (isFrozen = true)`. In fact, `=` stores a value and `==` compares two values, so `if (isFrozen = true)` compiles and is always true.
+
+Here is the fixed version, with `==` in the condition:
+
+```java
+void main() {
+    boolean isFrozen = false;
+    if (isFrozen == true) {
+        IO.println("Refused: the account is frozen.");
+    } else {
+        IO.println("The account is open.");
+    }
+    IO.println("isFrozen: " + isFrozen);
+}
+```
+
+```text
+The account is open.
+isFrozen: false
+```
+
+For two `boolean` values, `==` gives `true` when both values are `true` or both are `false` [12]. Here `isFrozen` holds `false` and the other value is `true`, so the condition is `false`. So Java runs the block after `else` [6]. The variable `isFrozen` keeps its value, `false`.
+
+With an `int` variable, the same slip does not compile. The condition of an `if` statement must have the type `boolean` [5]. So `if (balance = 0)` gives the compile error `incompatible types: int cannot be converted to boolean`. Only a `boolean` variable lets the slip compile, so check every `=` inside the round brackets of an `if`.
+
+Your task: in the fixed version, change line 2 so that `isFrozen` holds `true`. Predict both lines of the output, and then run the file.
+
+## Join two conditions with && and ||
+
+Sometimes one comparison is not enough. Lan can withdraw money only when the bank is open and her balance is large enough. The operator `&&` means "and", and the operator `||` means "or". Each side of `&&` or `||` must be a boolean, and the result is a boolean too [9] [10].
+
+Write this program in a new folder:
+
+```java
+void main() {
+    // 1. Read input
+    int balance = 150;
+    int amount = 80;
+    boolean isOpen = false;
+    boolean isStudent = true;
+
+    // 2. Compute
+    boolean hasEnough = amount <= balance;
+    boolean canWithdraw = isOpen && hasEnough;
+    boolean hasLargeBalance = balance >= 1000;
+    boolean hasNoFee = isStudent || hasLargeBalance;
+
+    // 3. Print
+    IO.println("Enough money: " + hasEnough);
+    IO.println("Can withdraw: " + canWithdraw);
+    IO.println("No monthly fee: " + hasNoFee);
+}
+```
+
+```text
+Enough money: true
+Can withdraw: false
+No monthly fee: true
+```
+
+Step 1 adds two `boolean` variables: the bank is closed, and Lan has a student account. Line 9 computes `hasEnough` with the comparison from the first section. Line 10 joins `isOpen` and `hasEnough` with `&&`.
+
+When the left side of `&&` is `false`, the result is `false` [9]. When the left side is `true`, the result is the value of the right side [9]. So `&&` gives `true` only when both sides are `true`. The bank is closed, so `canWithdraw` is `false`. Lan has enough money, but the result is still `false`.
+
+Line 12 joins `isStudent` and `hasLargeBalance` with `||`. When the left side of `||` is `true`, the result is `true` [10]. When the left side is `false`, the result is the value of the right side [10]. So `||` gives `false` only when both sides are `false`. Lan has a student account, so `hasNoFee` is `true`. Her balance is less than 1000, but the result is still `true`.
+
+<Figure title="the results of && and ||" caption="&& needs both sides to be true. || needs only one side to be true.">
+
+| Left side | Right side | `left && right` | `left \|\| right` |
+|---|---|---|---|
+| `true` | `true` | `true` | `true` |
+| `true` | `false` | `false` | `true` |
+| `false` | `true` | `false` | `true` |
+| `false` | `false` | `false` | `false` |
+
+</Figure>
+
+Each comparison in step 2 has its own line and its own name, such as `hasEnough`. Then each `&&` or `||` joins two named values. A later lesson shows more about `&&` and `||`, and about the order in which Java computes their two sides.
+
+**Common error:** you write two comparisons in a row, as in mathematics, to check that an amount lies between 20 and 500.
+
+```java
+void main() {
+    int amount = 80;
+    boolean isAllowed = 20 <= amount <= 500; // ❌ compile error
+    IO.println("Allowed: " + isAllowed);
+}
+```
+
+```text
+Main.java:3: error: bad operand types for binary operator '<='
+    boolean isAllowed = 20 <= amount <= 500; // ❌ compile error
+                                     ^
+  first type:  boolean
+  second type: int
+1 error
+error: compilation failed
+```
+
+The first line names line 3 and the kind of error: the operator `<=` got values of the wrong types. The `^` mark points to the second `<=`. The `first type:` line names the type of the left side of the second `<=`, a `boolean`. The `second type:` line names the type of its right side, an `int`.
+
+The cause: Java computes `20 <= amount` first and gets a `boolean`, but `<=` is not an operator on `boolean` values [1]. Write two comparisons, and join them with `&&`:
+
+```java
+    boolean isAboveMinimum = 20 <= amount;
+    boolean isBelowMaximum = amount <= 500;
+    boolean isAllowed = isAboveMinimum && isBelowMaximum;
+```
+
+Your task: in the worked example, change `isOpen` on line 5 from `false` to `true`. Predict the second line of the output, and then run the file.
+
+## Summary
+
+- A comparison such as `amount <= balance` gives a `boolean` value, `true` or `false`.
+- The six comparison operators are `<`, `<=`, `>`, `>=`, `==` and `!=`.
+- An `if` statement runs the block before `else` when its condition is `true`, and the block after `else` when it is `false`.
+- The condition of an `if` statement sits in round brackets and must be a `boolean`.
+- The condition `if (isFrozen = true)` is always true, because `=` stores a value instead of comparing.
+- The operator `&&` gives `true` only when both sides are `true`, and `||` gives `false` only when both sides are `false`.
+
+## Check yourself
+
+1. (Objective 1) The variable `balance` holds 150. Predict the value of each condition: `balance >= 150`, `balance > 150` and `balance != 100`.
+2. (Objective 2) What does this program print?
+
+   ```java
+   void main() {
+       int balance = 150;
+       int amount = 150;
+       if (amount < balance) {
+           balance = balance - amount;
+           IO.println("Withdrawal: " + amount);
+       } else {
+           IO.println("Refused: the balance is too small.");
+       }
+       IO.println("Balance after the withdrawal: " + balance);
+   }
+   ```
+
+3. (Objective 3) Minh writes this program for the monthly fee. A student pays no fee, and the fee for other accounts is 2. Minh expects `Monthly fee: 2`, because `isStudent` is `false`. Find the bug, say what the program prints, and write the fixed line.
+
+   ```java
+   void main() {
+       boolean isStudent = false;
+       int monthlyFee = 2;
+       if (isStudent = true) {
+           monthlyFee = 0;
+       }
+       IO.println("Monthly fee: " + monthlyFee);
+   }
+   ```
+
+4. (Objective 4) What does this program print?
+
+   ```java
+   void main() {
+       boolean isOpen = true;
+       boolean hasEnough = false;
+       boolean isStudent = false;
+       boolean hasLargeBalance = true;
+       boolean canWithdraw = isOpen && hasEnough;
+       boolean hasNoFee = isStudent || hasLargeBalance;
+       IO.println("Can withdraw: " + canWithdraw);
+       IO.println("No monthly fee: " + hasNoFee);
+   }
+   ```
+
+5. (Objective 2) In [[java-variables-and-types]], you saw that an assignment changes the value of a variable. What does this program print?
+
+   ```java
+   void main() {
+       int balance = 100;
+       balance = balance - 30;
+       if (balance >= 100) {
+           IO.println("No fee this month.");
+       } else {
+           IO.println("Fee this month: 2");
+       }
+   }
+   ```
+
+## Answers
+
+1. `balance >= 150` is `true`, `balance > 150` is `false`, and `balance != 100` is `true`. The operator `>=` also gives `true` for two equal values [2], and `!=` gives `true` because 150 and 100 are not equal [4].
+2. The program prints two lines:
+
+   ```text
+   Refused: the balance is too small.
+   Balance after the withdrawal: 150
+   ```
+
+   The operator `<` gives `false` for two equal values [2], so Java runs the block after `else` [6], and the balance does not change.
+
+3. The condition `isStudent = true` stores `true` in `isStudent`, and the value of the assignment is `true` [8]. So the block runs, and the program prints this line:
+
+   ```text
+   Monthly fee: 0
+   ```
+
+   The fixed line is `if (isStudent == true) {`. Here `==` compares `false` and `true`, so the condition is `false` [12], and the fee stays 2.
+
+4. The program prints two lines:
+
+   ```text
+   Can withdraw: false
+   No monthly fee: true
+   ```
+
+   The right side of `&&` is `false`, so `canWithdraw` is `false` [9]. The right side of `||` is `true`, so `hasNoFee` is `true` [10].
+
+5. The program prints one line:
+
+   ```text
+   Fee this month: 2
+   ```
+
+   The assignment on line 3 stores 70 in `balance` before the `if` statement runs [13]. The condition `70 >= 100` is `false` [2], so Java runs the block after `else` [6].
+
+## Practice
+
+1. In the Garden Bank file, print `Low balance.` after the withdrawal when the balance is less than 100. When the balance is 100 or more, print nothing more.
+
+   Hint: write an `if` statement with no `else` part, below the line that prints the balance after the withdrawal.
+
+2. Add `boolean isOpen = true;` to the Garden Bank file. Allow the withdrawal only when the bank is open and the amount is not more than the balance. Run the file once with `isOpen` set to `true` and once with `false`.
+
+   Hint: store `amount <= balance` in a `boolean` variable first, and then join that variable and `isOpen` with `&&` in the condition.
+
+3. Write a new program for the monthly fee of 2. A student account or an account with a balance of 1000 or more pays no fee. Subtract the fee from the balance, and print the balance. Try the program with three different accounts.
+
+   Hint: compute one `boolean` with `||`, and set the fee to 0 or 2 in an `if` / `else` statement.
+
+Previous: [[java-arithmetic-and-integer-division]]
+
+Next: [[java-short-circuit-conditions]]

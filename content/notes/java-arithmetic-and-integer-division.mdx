@@ -1,0 +1,463 @@
+---
+title: 'Arithmetic and integer division'
+slug: java-arithmetic-and-integer-division
+maturity: seedling
+topics: [java-course, arithmetic]
+planted: '2027-01-02'
+tended: '2027-01-02'
+confidence: low
+citations:
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7.3'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.6'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.16'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3'
+  - 'https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#using-source-file-mode-to-launch-source-code-programs'
+draft: true
+---
+
+At the end of [[java-variables-and-types]], Lan has 150 in her account at Garden Bank. In this lesson, we add a yearly interest rate of 3 percent and compute the interest on her money. The first try gives an interest of 0, and you will see why.
+
+You will be able to:
+
+1. write an expression with the operators `+`, `-`, `*`, `/` and `%`, and predict its value.
+2. predict the value of a division of two `int` values.
+3. fix an interest computation that gives 0 because of integer division.
+4. write a `double` value or a change of type, and predict the value that it gives.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| value | a single piece of data, such as a number or a piece of text | `150` |
+| variable | a name that holds a value | `ratePercent` |
+| type | the kind of value that a variable can hold, such as a whole number or text | `double` |
+| expression | a piece of code that produces a value | `balance * ratePercent / 100` |
+| primitive type | a type whose value sits directly in the variable, such as `int`, `long`, `double`, `boolean` or `char` | `int` |
+| compile error | an error that Java reports before any line of the program runs | `possible lossy conversion from double to int` |
+
+Before this lesson, read [[java-variables-and-types]].
+
+## Add, subtract, multiply and divide
+
+A **value** is a single piece of data, such as a number or a piece of text. A **variable** is a name that holds a value. A **type** is the kind of value that a variable can hold, such as a whole number or text. The type `int` holds a whole number, and every number in this section is an `int` value.
+
+An **expression** is a piece of code that produces a value, such as `balance - 30`. An **operator** is a sign, such as `+` or `-`, that works on the values at its two sides and produces a new value. Java has an operator for each of the four basic kinds of arithmetic. The operator `+` adds and `-` subtracts [1]. The operator `*` multiplies [2], and `/` divides [3].
+
+Write this program in a new `Main.java`, in a new folder, so that the Garden Bank file stays as it is:
+
+```java
+void main() {
+    // 1. Read input
+    int balance = 150;
+    int deposit = 25;
+    int withdrawal = 30;
+    int monthlyFee = 2;
+
+    // 2. Compute
+    int afterDeposit = balance + deposit;
+    int afterWithdrawal = balance - withdrawal;
+    int yearlyFee = monthlyFee * 12;
+    int halfBalance = balance / 2;
+    int afterTwoWithdrawals = balance - withdrawal - 20;
+
+    // 3. Print
+    IO.println("After the deposit: " + afterDeposit);
+    IO.println("After the withdrawal: " + afterWithdrawal);
+    IO.println("Fee for one year: " + yearlyFee);
+    IO.println("Half of the balance: " + halfBalance);
+    IO.println("After two withdrawals: " + afterTwoWithdrawals);
+}
+```
+
+```text
+After the deposit: 175
+After the withdrawal: 120
+Fee for one year: 24
+Half of the balance: 75
+After two withdrawals: 100
+```
+
+To **run** a program means to start a program and let it do its work. To **print** means to show text as the program runs. Run the file with `java Main.java`. The **output** (the text that a program prints) has five lines, one for each print line in step 3.
+
+Step 1 sets up four numbers. Step 2 computes five new values, one on each line. Line 9 adds the deposit to the balance, and line 10 subtracts the withdrawal. Line 11 multiplies the monthly fee by 12, the number of months in a year. Line 12 divides the balance by 2 and gives 75.
+
+Line 13 has two `-` operators. Java treats `+` and `-` as equal, and it groups them from left to right [4]. So Java first computes `balance - withdrawal`, which gives 120. Then Java computes `120 - 20`, which gives 100.
+
+<Figure title="line 13, step by step" caption="Java works from left to right, so the first subtraction gives the 120 that the second one uses.">
+
+| Step | What Java computes | Value |
+|---|---|---|
+| 1 | `balance - withdrawal`, that is `150 - 30` | 120 |
+| 2 | `120 - 20` | 100 |
+| 3 | stores the value in `afterTwoWithdrawals` | 100 |
+
+</Figure>
+
+In step 3, each print line uses `+` in a different way. When one side of `+` is text in quotes, Java turns the number on the other side into text and joins the two [5]. You saw the same join in [[java-variables-and-types]].
+
+Your task: change the withdrawal on line 5 from 30 to 45. Before you run the file, write down the second line and the last line of the output.
+
+## Find the remainder with %
+
+The cash machine of Garden Bank gives only notes of 20. Lan takes as many notes as the machine can give, and some money stays in her account. The **remainder** is the amount that is left after a division. The operator `%` gives the remainder of a division of two values [6].
+
+Write this program in a new folder:
+
+```java
+void main() {
+    // 1. Read input
+    int balance = 150;
+    int noteValue = 20;
+
+    // 2. Compute
+    int leftOver = balance % noteValue;
+
+    // 3. Print
+    IO.println("Left after the notes: " + leftOver);
+}
+```
+
+```text
+Left after the notes: 10
+```
+
+Line 7 computes `150 % 20`. Seven notes of 20 make 140, and an eighth note would make 160, which is more than 150. So 10 is left, and line 7 stores 10 in `leftOver`. The remainder is always smaller than the number after `%` [6]. When the balance is not negative, the remainder is not negative either [6]. So with notes of 20, the value of `leftOver` is always a number from 0 to 19.
+
+Your task: change `noteValue` on line 4 from 20 to 50. Predict the output, and then run the file.
+
+## Divide two int values
+
+Garden Bank pays interest once a year: 3 percent of the balance. To compute 3 percent of a number, you multiply the number by 3 and divide the result by 100.
+
+Now we add the interest rate and the yearly interest. Add these lines to `Main.java` from [[java-variables-and-types]]. The block below shows only the main method, because the lines above it stay as they are. The three new lines end with `// NEW`:
+
+```java
+void main() {
+    // 1. Read input
+    var bankName = "Garden Bank";
+    String owner = "Lan";
+    int balance = 100;
+    int ratePercent = 3; // NEW
+
+    // 2. Print
+    IO.println(bankName);
+    IO.println("Welcome, new customer.");
+    printOpeningHours();
+    IO.println("Owner: " + owner);
+    IO.println("Balance: " + balance);
+
+    // 3. Compute
+    balance = balance + 50;
+    IO.println("Balance after the deposit: " + balance);
+    int interest = balance * ratePercent / 100; // NEW
+    IO.println("Yearly interest: " + interest); // NEW
+}
+```
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+Yearly interest: 4
+```
+
+The deposit line makes the balance 150, so the new `interest` line computes `150 * 3 / 100`. Java treats `*`, `/` and `%` as equal, and it groups them from left to right [7]. So Java first computes `150 * 3`, which gives 450. Then Java computes `450 / 100`.
+
+In mathematics, 450 divided by 100 is 4.5. But the last line of the output shows 4. **Integer division** is a division of two `int` values, and its result is an `int` value too [8]. An `int` value is a whole number, so it cannot be 4.5. Integer division rounds toward zero [3]: Java cuts off the fraction and keeps only the whole part, 4.
+
+<Figure title="the interest line, step by step" caption="The fraction disappears in step 2, because both values of the division are int values.">
+
+| Step | What Java computes | Value |
+|---|---|---|
+| 1 | `balance * ratePercent`, that is `150 * 3` | 450 |
+| 2 | `450 / 100` | 4, with the fraction .5 cut off |
+| 3 | stores the value in `interest` | 4 |
+
+</Figure>
+
+A reader may think that `ratePercent / 100` gives 0.03, because 3 divided by 100 is 0.03 in mathematics. The short program below uses that idea. Round brackets make Java compute `ratePercent / 100` first [9], and then Java multiplies the balance by that value. What will this program print? Decide before you read on.
+
+```java
+void main() {
+    int balance = 150;
+    int ratePercent = 3;
+    int interest = balance * (ratePercent / 100); // ❌ compiles, but wrong
+    IO.println("Yearly interest: " + interest);
+}
+```
+
+```text
+Yearly interest: 0
+```
+
+The cause: `ratePercent / 100` is a division of two `int` values, so it gives 0, not 0.03 [3].
+
+> **Common mistake:** you may think that `3 / 100` gives `0.03`. In fact, a division of two `int` values gives an `int` value, and `3 / 100` gives `0`.
+
+Here is the fixed version, with the multiplication first and no round brackets:
+
+```java
+void main() {
+    int balance = 150;
+    int ratePercent = 3;
+    int interest = balance * ratePercent / 100;
+    IO.println("Yearly interest: " + interest);
+}
+```
+
+```text
+Yearly interest: 4
+```
+
+The diagram puts the two orders side by side:
+
+<CompareStacks
+  title="two orders for the same interest"
+  caption="The wrong order divides first, so the fraction is lost before the multiplication can use it."
+  columns={[
+    {
+      title: 'balance * (ratePercent / 100)',
+      layers: [
+        { label: '3 / 100', sub: 'gives 0', tone: 'highlight' },
+        { label: '150 * 0', sub: 'gives 0' },
+        { label: 'interest', sub: '0' },
+      ],
+    },
+    {
+      title: 'balance * ratePercent / 100',
+      layers: [
+        { label: '150 * 3', sub: 'gives 450' },
+        { label: '450 / 100', sub: 'gives 4' },
+        { label: 'interest', sub: '4' },
+      ],
+    },
+  ]}
+/>
+
+The right order still cuts off a fraction, the .5 of 4.5. But Java cuts it off only in the last step, so the interest is 4 and not 0. Until a later lesson, the course keeps money in whole numbers, so 4 is the interest that Garden Bank pays.
+
+Your task: in the Garden Bank file, change `ratePercent` from 3 to 5. Predict the last line of the output, and then run the file.
+
+## Store a fraction in a double
+
+Sometimes you need the fraction itself, for example to show the rate 0.03. The type `double` is one of the floating-point types of Java [10]. A `double` value can have a fraction, as the value 0.03 in the next example shows. Like `int`, `double` is a **primitive type** (a type whose value sits directly in the variable, such as `int`, `long`, `double`, `boolean` or `char`) [10]. In this course, a `double` never holds an amount of money. A later lesson explains why.
+
+Write this program in a new folder:
+
+```java
+void main() {
+    // 1. Read input
+    int ratePercent = 3;
+
+    // 2. Compute
+    double rate = ratePercent / 100.0;
+
+    // 3. Print
+    IO.println("Rate: " + rate);
+}
+```
+
+```text
+Rate: 0.03
+```
+
+Line 6 divides `ratePercent` by `100.0`. A number with a decimal point, such as `100.0`, has the type `double` [11]. When one value of an operator is a `double`, Java turns the other value into a `double` too [12]. So the result of the division is a `double` [7]. So `3 / 100.0` gives 0.03, and line 6 stores 0.03 in `rate`.
+
+A whole number with no decimal point, such as `100`, has the type `int` [13]. So the one character `.` decides the type: `ratePercent / 100` is integer division, and `ratePercent / 100.0` is not.
+
+**Source code** is the text of a program, as you write it. To **compile** means to check source code and turn it into a form that the computer can run. An **error** is a problem that stops code from compiling or running. A **compile error** is an error that Java reports before any line of the program runs.
+
+**Common error:** you store a `double` value in an `int` variable.
+
+```java
+void main() {
+    int ratePercent = 3;
+    int rate = ratePercent / 100.0; // ❌ compile error
+    IO.println("Rate: " + rate);
+}
+```
+
+```text
+Main.java:3: error: incompatible types: possible lossy conversion from double to int
+    int rate = ratePercent / 100.0; // ❌ compile error
+                           ^
+1 error
+error: compilation failed
+```
+
+The first line gives the file, the line number 3 and the kind of error, `incompatible types`. A **lossy conversion** is a change of type that can lose part of a value. So the detail `possible lossy conversion from double to int` says that the `int` variable would lose the fraction of the `double` value. The `^` mark points to the `/` operator, because the division produces the `double` value.
+
+The cause: `ratePercent / 100.0` gives a `double` value [12], but `rate` has the type `int`. Declare the variable with the type `double`:
+
+```java
+    double rate = ratePercent / 100.0;
+```
+
+Your task: change `100.0` on line 3 to `100`. Predict the output, and then run the file.
+
+## Change the type with a cast
+
+A `double` such as `100.0` helps when you write the number yourself. But `ratePercent` is an `int` variable, and its type does not change. A **cast** is a type name in round brackets, such as `(double)`, in front of a value. A cast converts the value to a value of that type while the program runs [14].
+
+Write this program in a new folder:
+
+```java
+void main() {
+    // 1. Read input
+    int ratePercent = 3;
+    double yearsOpen = 2.75;
+
+    // 2. Compute
+    double rate = (double) ratePercent / 100;
+    int fullYears = (int) yearsOpen;
+
+    // 3. Print
+    IO.println("Rate: " + rate);
+    IO.println("Full years: " + fullYears);
+}
+```
+
+```text
+Rate: 0.03
+Full years: 2
+```
+
+On line 7, `(double)` converts the `int` value 3 into the `double` value 3.0 [14]. Then `/` divides a `double` by an `int`, so the result is a `double` [12]. So `rate` holds 0.03, the same value as in the last section.
+
+Line 8 converts in the other direction. The cast `(int)` converts the `double` value 2.75 into an `int` value. Java cuts off the fraction and keeps the whole part, 2 [15]. So an account that is 2.75 years old has 2 full years.
+
+Put the cast right before `ratePercent`, as on line 7. Question 4 in Check yourself shows the result when the cast stands before a whole division in round brackets.
+
+Your task: change `yearsOpen` on line 4 from 2.75 to 2.99. Predict the second line of the output, and then run the file.
+
+## Summary
+
+- The operators `+`, `-`, `*` and `/` add, subtract, multiply and divide, and `%` gives the remainder of a division.
+- Java computes `150 - 30 - 20` from left to right, so the result is 100.
+- A division of two `int` values gives an `int` value, so `450 / 100` gives 4 and `3 / 100` gives 0.
+- The interest `balance * ratePercent / 100` multiplies before it divides, but `balance * (ratePercent / 100)` gives 0.
+- A `double` holds a number with a fraction, and `ratePercent / 100.0` gives 0.03.
+- A cast such as `(double)` or `(int)` converts a value to another type, and `(int) 2.75` gives 2.
+
+## Check yourself
+
+1. (Objective 1) What does this program print?
+
+   ```java
+   void main() {
+       int balance = 200;
+       int fee = 3;
+       int afterFees = balance - fee - fee;
+       int leftOver = balance % 30;
+       IO.println("After the fees: " + afterFees);
+       IO.println("Left after the notes: " + leftOver);
+   }
+   ```
+
+2. (Objective 2) Predict the value of each expression: `7 / 2`, `99 / 100` and `450 / 100`.
+3. (Objective 3) Minh writes this program for Lan's interest, and he expects `Yearly interest: 4`. Find the bug and say what the program prints. Then write the fixed line.
+
+   ```java
+   void main() {
+       int balance = 150;
+       int ratePercent = 3;
+       int interest = ratePercent / 100 * balance;
+       IO.println("Yearly interest: " + interest);
+   }
+   ```
+
+4. (Objective 4) What does this program print?
+
+   ```java
+   void main() {
+       int ratePercent = 3;
+       double firstRate = (double) ratePercent / 100;
+       double secondRate = (double) (ratePercent / 100);
+       IO.println("First rate: " + firstRate);
+       IO.println("Second rate: " + secondRate);
+   }
+   ```
+
+5. (Objective 4) In [[java-common-problems]], you saw what a compile error does to the lines above it. Does this program print `Garden Bank`? Say what you see when you run it.
+
+   ```java
+   void main() {
+       IO.println("Garden Bank");
+       int ratePercent = 3;
+       int rate = ratePercent / 100.0;
+       IO.println("Rate: " + rate);
+   }
+   ```
+
+## Answers
+
+1. The program prints two lines:
+
+   ```text
+   After the fees: 194
+   Left after the notes: 20
+   ```
+
+   Java computes `200 - 3 - 3` from left to right [4]. Six notes of 30 make 180, so the remainder of `200 % 30` is 20 [6].
+
+2. `7 / 2` gives 3, `99 / 100` gives 0, and `450 / 100` gives 4. Each division has two `int` values, so Java cuts off the fraction [3].
+3. Java groups `/` and `*` from left to right [7], so `ratePercent / 100` runs first and gives 0 [3]. The program prints this line:
+
+   ```text
+   Yearly interest: 0
+   ```
+
+   The fixed line is `int interest = balance * ratePercent / 100;`, because the multiplication then comes before the division.
+
+4. The program prints two lines:
+
+   ```text
+   First rate: 0.03
+   Second rate: 0.0
+   ```
+
+   In `firstRate`, the cast converts 3 into a `double` before the division, so the division gives 0.03 [12]. In `secondRate`, Java computes `ratePercent / 100` in round brackets first [9], so the cast converts 0 into 0.0 [14].
+
+5. No, `Garden Bank` does not appear. You see only the compile error:
+
+   ```text
+   Main.java:4: error: incompatible types: possible lossy conversion from double to int
+       int rate = ratePercent / 100.0;
+                              ^
+   1 error
+   error: compilation failed
+   ```
+
+   Java compiles the whole file first and runs it only after that [16]. Line 4 has a compile error, so line 2 never runs. The fixed line is `double rate = ratePercent / 100.0;`.
+
+## Practice
+
+1. The cash machine gives notes of 20. Add two print lines to the Garden Bank file. The first line prints how many notes of 20 Lan gets for her balance of 150. The second line prints the money that is left.
+
+   Hint: integer division gives the number of whole notes.
+
+2. Add a `double` variable `rate` to the Garden Bank file, and print it above the yearly interest as `Rate: 0.03`. Use a cast, not the number `100.0`.
+
+   Hint: put `(double)` right before `ratePercent`, and divide by 100.
+
+3. Write a new program for an account that is 17 months old. Print the full years as `Full years: 1` and the months that are left as `Months left: 5`. Then print the age in years as a `double`.
+
+   Hint: a year has 12 months, so use `/` and `%` with the same two numbers.
+
+Previous: [[java-variables-and-types]]
+
+Next: [[java-conditions-and-if]]

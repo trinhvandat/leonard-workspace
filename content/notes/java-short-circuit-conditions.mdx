@@ -1,0 +1,481 @@
+---
+title: 'Combining conditions safely'
+slug: java-short-circuit-conditions
+maturity: seedling
+topics: [java-course, conditions]
+planted: '2027-01-02'
+tended: '2027-01-02'
+confidence: low
+citations:
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.24'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.15.6'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7.3'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.22.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2'
+draft: true
+---
+
+At the end of [[java-conditions-and-if]], Garden Bank refuses a withdrawal that is larger than Lan's balance. But the bank still accepts a withdrawal of -50, and it has no monthly fee yet. In this lesson, we make the withdrawal check stricter, check Lan's savings without a division by zero, and pick her monthly fee.
+
+You will be able to:
+
+1. write a condition with `&&`, `||` and `!`, and predict its value.
+2. predict which sides of `&&` and `||` Java computes.
+3. fix a division check that uses `&` where it needs `&&`.
+4. write a `? :` expression that picks one of two values.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| value | a single piece of data, such as a number or a piece of text | `150` |
+| variable | a name that holds a value | `depositCount` |
+| boolean | a value that is either true or false | `false` |
+| expression | a piece of code that produces a value | `isStudent ? 0 : 2` |
+| condition | an expression that is true or false and decides what runs next | `amount > 0 && amount <= balance` |
+| compile error | an error that Java reports before any line of the program runs | `bad operand type int for unary operator '!'` |
+
+Before this lesson, read [[java-conditions-and-if]] and [[java-arithmetic-and-integer-division]].
+
+## Join two comparisons with && and ||
+
+A **value** is a single piece of data, such as a number or a piece of text. A **variable** is a name that holds a value. A **type** is the kind of value that a variable can hold, such as a whole number or text. A **boolean** is a value that is either true or false, and Java names its type `boolean`.
+
+An **expression** is a piece of code that produces a value. An **operator** is a sign, such as `+` or `<=`, that works on one or more values and produces a new value. A **comparison operator**, such as `>` or `<=`, is an operator that compares two numbers, and its result is always a boolean [1].
+
+To **run** a program means to start a program and let it do its work. To **print** means to show text as the program runs. The **output** is the text that a program prints. A **condition** is an expression that is true or false and decides what runs next.
+
+Garden Bank must refuse two kinds of amounts: an amount that is larger than the balance, and an amount that is 0 or less. One condition can check both limits, with `&&` between two comparisons. Write this program in a new `Main.java`, in a new folder, so that the Garden Bank file stays as it is:
+
+```java
+void main() {
+    // 1. Read input
+    int balance = 150;
+    int amount = -50;
+    boolean isStudent = false;
+
+    // 2. Validate
+    boolean isAllowed = amount > 0 && amount <= balance;
+    boolean hasNoFee = isStudent || balance >= 1000;
+
+    // 3. Print
+    IO.println("Allowed: " + isAllowed);
+    IO.println("No monthly fee: " + hasNoFee);
+}
+```
+
+```text
+Allowed: false
+No monthly fee: false
+```
+
+Run the file with `java Main.java`. The output has two lines, one for each print line in step 3.
+
+Line 8 holds two comparisons in one expression, with `&&` between them. Each side of `&&` must be a boolean, and the result is a boolean too [2]. Java computes the left side first [2]. Here `amount` is -50, so `amount > 0` is `false` [3]. When the left side of `&&` is `false`, the result is `false` [2]. So `isAllowed` is `false`, and the bank must refuse the amount.
+
+Line 9 joins two more values with `||`. When the left side of `||` is `true`, the result is `true` [4]. When the left side is `false`, the result is the value of the right side [4]. So `||` gives `false` only when both sides are `false`. In this program, the account is not a student account, and 150 is less than 1000. Both sides are `false`, so `hasNoFee` is `false`.
+
+Now we change the withdrawal check in the Garden Bank file. Open `Main.java` from [[java-conditions-and-if]], and find step 4 near the end of `main`. Change the two lines that end with `// NEW`:
+
+```java
+    // 4. Validate
+    int amount = 80;
+    if (amount > 0 && amount <= balance) { // NEW
+        balance = balance - amount;
+        IO.println("Withdrawal: " + amount);
+    } else {
+        IO.println("Refused: the amount is not allowed."); // NEW
+    }
+    IO.println("Balance after the withdrawal: " + balance);
+```
+
+Run the file with `java Main.java`. The output is the same as at the end of [[java-conditions-and-if]], because the amount 80 passes both checks:
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+Yearly interest: 4
+Withdrawal: 80
+Balance after the withdrawal: 70
+```
+
+The new condition allows a withdrawal only when both comparisons are `true`. An amount such as -50 now gets the refusal, because `amount > 0` is `false`. The refusal text changes too, because the old text named only the balance as the reason.
+
+Your task: in the worked example, change `amount` on line 4 from -50 to 80. Predict the first line of the output, and then run the file.
+
+## Turn a condition around with !
+
+Sometimes a program needs the opposite of a boolean value. The operator `!` means "not". The operator `!` turns `true` into `false`, and `false` into `true` [5].
+
+Garden Bank can freeze an account, as in [[java-conditions-and-if]]. Write this program in a new folder:
+
+```java
+void main() {
+    // 1. Read input
+    int balance = 150;
+    int amount = 80;
+    boolean isFrozen = false;
+
+    // 2. Validate
+    boolean isOpen = !isFrozen;
+    boolean canWithdraw = !isFrozen && amount <= balance;
+    boolean isTooLarge = !(amount <= balance);
+
+    // 3. Print
+    IO.println("Open: " + isOpen);
+    IO.println("Can withdraw: " + canWithdraw);
+    IO.println("Too large: " + isTooLarge);
+}
+```
+
+```text
+Open: true
+Can withdraw: true
+Too large: false
+```
+
+Step 1 sets up an account that is not frozen. Line 8 puts `!` in front of `isFrozen`. The value after `!` must be a boolean [5]. Here `isFrozen` is `false`, so `!isFrozen` is `true`, and the output shows `Open: true`.
+
+Line 9 joins `!isFrozen` and a comparison with `&&`. Both sides are `true`, so `canWithdraw` is `true` [2].
+
+Line 10 turns a whole comparison around. The round brackets make Java compute `amount <= balance` first [6]. The comparison `80 <= 150` is `true` [3], so `!(amount <= balance)` is `false`.
+
+**Source code** is the text of a program, as you write it. To **compile** means to check source code and turn it into a form that the computer can run. An **error** is a problem that stops code from compiling or running. A **compile error** is an error that Java reports before any line of the program runs.
+
+**Common error:** you leave out the round brackets around the comparison after `!`.
+
+```java
+void main() {
+    int balance = 150;
+    int amount = 80;
+    boolean isTooLarge = !amount <= balance; // ❌ compile error
+    IO.println("Too large: " + isTooLarge);
+}
+```
+
+```text
+Main.java:4: error: bad operand type int for unary operator '!'
+    boolean isTooLarge = !amount <= balance; // ❌ compile error
+                         ^
+1 error
+error: compilation failed
+```
+
+The first line names line 4 and the kind of error. The word "unary" means that `!` works on one value, and "bad operand type int" means that the value has the wrong type, `int`. The `^` mark points to the `!`. So the message shows that Java tried to apply `!` to `amount` alone.
+
+The cause: `!` needs a boolean, but the value right after it is `amount`, an `int` [5]. Put round brackets around the comparison:
+
+```java
+    boolean isTooLarge = !(amount <= balance);
+```
+
+Your task: in the worked example, change `isFrozen` on line 5 from `false` to `true`. Predict all three lines of the output, and then run the file.
+
+## Keep a division safe with &&
+
+Sometimes the right side of a condition is not safe to compute. Garden Bank calls a customer a good saver when the balance is at least 100 for each deposit. The program divides the balance by the number of deposits, `depositCount`. But a new customer has no deposits yet, and then `depositCount` is 0.
+
+**Short-circuit evaluation** is the way that `&&` and `||` skip their right side when the left side already decides the result. A **guard** is a condition on the left side of `&&` that stops the right side from running with a value that it cannot use.
+
+Now we add the good-saver check to the Garden Bank file. Add these lines to the end of `main`, below the line that prints the balance after the withdrawal. Each new line ends with `// NEW`:
+
+```java
+    // 5. Validate
+    int depositCount = 1; // NEW
+    boolean isGoodSaver = depositCount > 0 && balance / depositCount >= 100; // NEW
+    IO.println("Good saver: " + isGoodSaver); // NEW
+```
+
+Run the file with `java Main.java`. The output has one new line at the end:
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+Yearly interest: 4
+Withdrawal: 80
+Balance after the withdrawal: 70
+Good saver: false
+```
+
+Lan made one deposit, the 50 from [[java-variables-and-types]], so `depositCount` is 1. The guard `depositCount > 0` sits on the left side of `&&`, and Java computes the left side first [2]. The value 1 is more than 0 [3], so the left side is `true`, and Java computes the right side too [2]. After the withdrawal, the balance is 70. The right side, `70 / 1 >= 100`, is `false` [3], so the output shows `Good saver: false`.
+
+When the left side of `&&` is `false`, Java does not compute the right side [2]. So when `depositCount` is 0, the division `balance / depositCount` never runs. In the same way, when the left side of `||` is `true`, Java does not compute the right side of `||` [4].
+
+The operator `&` also joins two boolean values, and it gives `true` only when both values are `true` [7]. For two booleans, `&&` computes the same result as `&` [2]. But Java computes both sides of `&` before it joins them [8].
+
+The program below uses `&` in place of `&&`, for a new customer with no deposits. The guard `depositCount > 0` is `false`. What will this program print? Decide before you read on.
+
+```java
+void main() {
+    int balance = 150;
+    int depositCount = 0;
+    boolean isGoodSaver = depositCount > 0 & balance / depositCount >= 100; // ❌ compiles, but wrong
+    IO.println("Good saver: " + isGoodSaver);
+}
+```
+
+```text
+Exception in thread "main" java.lang.ArithmeticException: / by zero
+	at Main.main(Main.java:4)
+```
+
+The cause: `&` always computes both sides, so the division `150 / 0` runs, although the guard is `false` [8].
+
+The program prints no `Good saver:` line. The first line of the message ends with `/ by zero`, so the program tried to divide by 0, and it stopped there. The second line names the file and line 4, where the division sits. A later lesson explains the word `Exception` and the rest of the message.
+
+<CompareStacks
+  title="depositCount is 0"
+  caption="Both operators see a false left side. Only & still computes the division."
+  columns={[
+    {
+      title: 'with &',
+      layers: [
+        { label: 'left side', sub: '0 > 0 is false' },
+        { label: 'right side', sub: '150 / 0 runs', tone: 'attention' },
+        { label: 'result', sub: 'the program stops' },
+      ],
+    },
+    {
+      title: 'with &&',
+      layers: [
+        { label: 'left side', sub: '0 > 0 is false' },
+        { label: 'right side', sub: 'skipped', muted: true },
+        { label: 'result', sub: 'isGoodSaver is false' },
+      ],
+    },
+  ]}
+/>
+
+> **Common mistake:** you may think that `&` and `&&` do the same thing in a condition. In fact, `&&` skips the right side when the left side is `false`, and `&` always computes both sides.
+
+Here is the fixed version, with `&&` in place of `&`:
+
+```java
+void main() {
+    int balance = 150;
+    int depositCount = 0;
+    boolean isGoodSaver = depositCount > 0 && balance / depositCount >= 100;
+    IO.println("Good saver: " + isGoodSaver);
+}
+```
+
+```text
+Good saver: false
+```
+
+The left side, `0 > 0`, is `false`, so the result of `&&` is `false`, and Java skips the division [2]. The guard works only on the left side of `&&`, because Java computes the left side first [2].
+
+Your task: in the Garden Bank file, change `depositCount` in the new lines from 1 to 0. Predict the last line of the output, and then run the file.
+
+## Pick one of two values with ? :
+
+Garden Bank charges a monthly fee of 2, but a student pays no fee. The **conditional operator** is the operator `? :`, which uses a condition to pick one of two values. The operator has three parts: a condition, then `?` and a value, then `:` and another value [9].
+
+Now we add the monthly fee to the Garden Bank file. Add these lines to the end of `main`, below the good-saver lines. Each new line ends with `// NEW`:
+
+```java
+    // 6. Compute
+    boolean isStudent = true; // NEW
+    int monthlyFee = isStudent ? 0 : 2; // NEW
+    IO.println("Monthly fee: " + monthlyFee); // NEW
+```
+
+Run the file with `java Main.java`. The output has one new line at the end:
+
+```text
+Garden Bank
+Welcome, new customer.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+Yearly interest: 4
+Withdrawal: 80
+Balance after the withdrawal: 70
+Good saver: false
+Monthly fee: 0
+```
+
+The first new line says that Lan has a student account. The second new line holds the `? :` expression. The first part of the expression, before `?`, must be a boolean [9]. Here the first part is the variable `isStudent` alone, because a `boolean` variable is already true or false.
+
+Java computes the first part before the other two parts [9]. When the first part is `true`, Java picks the value after `?`. When the first part is `false`, Java picks the value after `:` [9]. Here `isStudent` is `true`, so `monthlyFee` gets 0. Java does not compute the value that it does not pick [9].
+
+Both values, 0 and 2, have the type `int`, so the whole expression has the type `int` too [10]. So the result fits into the `int` variable `monthlyFee`.
+
+<Figure title="the fee line, for two accounts" caption="The value of isStudent decides which of the two fees goes into monthlyFee.">
+
+| `isStudent` | Value that Java picks | `monthlyFee` |
+|---|---|---|
+| `true` | the value after `?` | 0 |
+| `false` | the value after `:` | 2 |
+
+</Figure>
+
+A **statement** is one complete step in a program. A **block** is a group of statements between `{` and `}`. An **`if` statement** is a statement that uses a condition to decide which block runs. The `? :` line gives `monthlyFee` the same value as these four lines with an `if` statement:
+
+```java
+    int monthlyFee = 2;
+    if (isStudent) {
+        monthlyFee = 0;
+    }
+```
+
+The `? :` line shows both fees in one place. Use `? :` to pick one of two values, and use an `if` statement when a path has several steps.
+
+**Common error:** you want no fee for a customer with deposits, and you write the number of deposits where the condition belongs.
+
+```java
+void main() {
+    int depositCount = 1;
+    int monthlyFee = depositCount ? 0 : 2; // ❌ compile error
+    IO.println("Monthly fee: " + monthlyFee);
+}
+```
+
+```text
+Main.java:3: error: incompatible types: int cannot be converted to boolean
+    int monthlyFee = depositCount ? 0 : 2; // ❌ compile error
+                     ^
+1 error
+error: compilation failed
+```
+
+The first line names line 3 and the kind of error: Java cannot use an `int` value where it needs a boolean. The `^` mark points to `depositCount`, the first part of the `? :` expression. The line `1 error` counts the errors in the file.
+
+The cause: the first part of `? :` must be a boolean [9], but `depositCount` is an `int`. Write a comparison there:
+
+```java
+    int monthlyFee = depositCount > 0 ? 0 : 2;
+```
+
+Your task: in the Garden Bank file, change `isStudent` in the new lines from `true` to `false`. Predict the last line of the output, and then run the file.
+
+## Summary
+
+- The operator `&&` gives `true` only when both sides are `true`, and `||` gives `false` only when both sides are `false`.
+- The operator `!` turns `true` into `false` and `false` into `true`.
+- Java computes the left side of `&&` or `||` first and skips the right side when the left side decides the result.
+- A guard such as `depositCount > 0` on the left side of `&&` stops the division `balance / depositCount` from running with 0.
+- The operator `&` always computes both sides, so a division on its right side runs even when the guard is `false`.
+- The expression `isStudent ? 0 : 2` gives 0 when `isStudent` is `true`, and 2 when it is `false`.
+
+## Check yourself
+
+1. (Objective 1) The variable `balance` holds 150, and `amount` holds 200. Predict the value of each condition: `amount > 0 && amount <= balance`, `amount <= 0 || amount > balance` and `!(amount > balance)`.
+2. (Objective 2) What does this program print?
+
+   ```java
+   void main() {
+       int balance = 70;
+       int depositCount = 0;
+       boolean isStudent = true;
+       boolean hasNoFee = isStudent || balance / depositCount >= 100;
+       IO.println("No monthly fee: " + hasNoFee);
+   }
+   ```
+
+3. (Objective 3) Minh writes this check for a customer with no deposits. Minh expects the output `Check done.`, because the guard is `false`. Find the bug, say what the program prints, and write the fixed line.
+
+   ```java
+   void main() {
+       int balance = 90;
+       int depositCount = 0;
+       if (depositCount > 0 & balance / depositCount < 50) {
+           IO.println("Low balance for each deposit.");
+       }
+       IO.println("Check done.");
+   }
+   ```
+
+4. (Objective 4) What does this program print?
+
+   ```java
+   void main() {
+       int balance = 1200;
+       boolean isStudent = false;
+       int monthlyFee = isStudent ? 0 : 2;
+       int bonus = balance >= 1000 ? 10 : 0;
+       IO.println("Monthly fee: " + monthlyFee);
+       IO.println("Bonus: " + bonus);
+   }
+   ```
+
+5. (Objective 2) In [[java-arithmetic-and-integer-division]], you saw that a division of two `int` values cuts off the fraction. What does this program print?
+
+   ```java
+   void main() {
+       int balance = 70;
+       int depositCount = 3;
+       boolean isGoodSaver = depositCount > 0 && balance / depositCount >= 25;
+       IO.println("Good saver: " + isGoodSaver);
+   }
+   ```
+
+## Answers
+
+1. The values are `false`, `true` and `false`. In the first condition, `200 <= 150` is `false` [3], so `&&` gives `false` [2]. In the second condition, `200 > 150` is `true` [3], so `||` gives `true` [4]. In the third condition, `!` turns `true` into `false` [5].
+2. The program prints one line:
+
+   ```text
+   No monthly fee: true
+   ```
+
+   The left side of `||` is `true`, so Java does not compute the right side [4], and the division by 0 never runs.
+
+3. The bug is the `&` in the condition. Java computes both sides of `&` [8], so the division `90 / 0` runs, and the program stops:
+
+   ```text
+   Exception in thread "main" java.lang.ArithmeticException: / by zero
+   	at Main.main(Main.java:4)
+   ```
+
+   The fixed line is `if (depositCount > 0 && balance / depositCount < 50) {`. With `&&`, the left side `0 > 0` is `false`, so Java skips the division [2], and the program prints `Check done.`.
+
+4. The program prints two lines:
+
+   ```text
+   Monthly fee: 2
+   Bonus: 10
+   ```
+
+   The variable `isStudent` is `false`, so Java picks the value after `:` for the fee [9]. The comparison `1200 >= 1000` is `true` [3], so Java picks the value after `?` for the bonus [9].
+
+5. The program prints one line:
+
+   ```text
+   Good saver: false
+   ```
+
+   The guard `3 > 0` is `true`, so Java computes the right side [2]. Integer division rounds toward 0 [11], so `70 / 3` gives 23, and `23 >= 25` is `false` [3].
+
+## Practice
+
+1. In the Garden Bank file, add `boolean isFrozen = false;` to step 4. Refuse the withdrawal also when the account is frozen. Run the file once with `isFrozen` set to `false` and once with `true`.
+
+   Hint: put `!isFrozen &&` in front of the two comparisons in the condition of the `if` statement.
+
+2. In the Garden Bank file, a student account or an account with a balance of 1000 or more pays no monthly fee. Change the fee line so that one `? :` expression picks 0 or 2 for both rules.
+
+   Hint: write the condition with `||`, and put the whole condition before the `?`.
+
+3. Write a new program for a bonus: a good saver gets a bonus of 5, and every other customer gets 0. Try the program with `depositCount` set to 0, 1 and 4.
+
+   Hint: compute `isGoodSaver` with the guard from the Garden Bank file, and then use `isGoodSaver` as the first part of a `? :` expression.
+
+Previous: [[java-conditions-and-if]]
+
+Next: [[java-switch]]

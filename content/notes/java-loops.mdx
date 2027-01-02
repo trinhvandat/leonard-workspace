@@ -1,0 +1,459 @@
+---
+title: 'Loops with while and for'
+slug: java-loops
+maturity: seedling
+topics: [java-course, loops]
+planted: '2027-01-02'
+tended: '2027-01-02'
+confidence: low
+citations:
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.12'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1.1'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.2'
+  - 'https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4'
+draft: true
+---
+
+At the end of [[java-switch]], Lan has 70 in her Garden Bank account after the monthly fee. Garden Bank adds 3 percent interest once a year, and Lan wants to see her balance after each of the next 5 years. In this lesson, we make the program repeat the interest step five times, with one line for each year.
+
+You will be able to:
+
+1. write a `while` loop that repeats a step while a condition is true.
+2. write a `for` loop with a loop counter that runs a fixed number of times.
+3. predict how many passes a loop makes and what it prints.
+4. fix a `while` loop whose last pass goes past a limit.
+
+Key terms:
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| loop | code that runs the same steps again while a condition is true | `while (balance < 80) { … }` |
+| condition | an expression that is true or false and decides what runs next | `year <= 5` |
+| boolean | a value that is either true or false | `true` |
+| variable | a name that holds a value | `years` |
+| statement | one complete step in a program | `balance = balance + interest;` |
+| compile error | an error that Java reports before any line of the program runs | `variable years might not have been initialized` |
+
+Before this lesson, read [[java-conditions-and-if]] and [[java-arithmetic-and-integer-division]].
+
+## Repeat steps with while
+
+A **value** is a single piece of data, such as a number or a piece of text. A **variable** is a name that holds a value. A **type** is the kind of value that a variable can hold, such as a whole number or text. A **boolean** is a value that is either true or false.
+
+An **expression** is a piece of code that produces a value. A **condition** is an expression that is true or false and decides what runs next. A **statement** is one complete step in a program. A **variable declaration** is a statement that gives a new variable its type and its name, such as `int years = 0;`. To **declare** a variable means to write its declaration. A **block** is a group of statements between `{` and `}`.
+
+A **loop** is code that runs the same steps again while a condition is true. The **body** of a loop is the statement that the loop repeats. In this lesson, the body is always a block. A **pass** is one run of the body. The **`while` statement** is a loop that checks a condition and runs its body again and again, until the condition is `false` [1].
+
+To **run** a program means to start a program and let it do its work. To **print** means to show text as the program runs. The **output** is the text that a program prints.
+
+Lan wants to know how many years her balance needs to grow from 70 to 80. Write this program in a new `Main.java`, in a new folder, so that the Garden Bank file stays as it is:
+
+```java
+void main() {
+    // 1. Read input
+    int balance = 70;
+    int ratePercent = 3;
+    int years = 0;
+
+    // 2. Compute
+    while (balance < 80) {
+        int interest = balance * ratePercent / 100;
+        balance = balance + interest;
+        years = years + 1;
+    }
+
+    // 3. Print
+    IO.println("Years: " + years);
+    IO.println("Balance: " + balance);
+}
+```
+
+```text
+Years: 5
+Balance: 80
+```
+
+Run the file with `java Main.java`. The output has two lines, and they come from step 3, after the loop ends.
+
+Line 8 starts the `while` statement. The condition `balance < 80` sits in round brackets after the word `while`, and it must have the type `boolean` [1]. The body is the block from line 8 to line 12.
+
+Java runs a `while` statement in this order [1]:
+
+1. Java checks the condition.
+2. When the condition is `true`, Java runs the body, and then goes back to step 1.
+3. When the condition is `false`, the `while` statement ends, and the program goes on with the next line.
+
+On the first check, `70 < 80` is `true`, so the first pass runs. Line 9 computes the interest. Java groups `*` and `/` from left to right [2], so `70 * 3` gives 210, and then `210 / 100` gives 2. **Integer division** is a division of two `int` values, and its result is an `int` value too [2]. Integer division rounds toward 0 [3]. So the interest is 2, and not 2.1.
+
+Line 10 adds the interest to the balance, and line 11 adds 1 to `years`. The variable `interest` exists only from its declaration on line 9 to the end of the block [4]. So each pass declares a new `interest` and gives it a new value. But `balance` and `years` are declared above the loop, so they keep their values from one pass to the next.
+
+After five passes, the balance is 80, and the check `80 < 80` is `false`. So the loop ends, and step 3 prints 5 years and a balance of 80.
+
+<Figure title="the while loop, check by check" caption="The condition is checked six times. The sixth check is false, so a sixth pass never starts.">
+
+| Check | `balance < 80` | Pass runs | `balance` after the pass | `years` after the pass |
+|---|---|---|---|---|
+| 1 | `70 < 80` is `true` | yes | 72 | 1 |
+| 2 | `72 < 80` is `true` | yes | 74 | 2 |
+| 3 | `74 < 80` is `true` | yes | 76 | 3 |
+| 4 | `76 < 80` is `true` | yes | 78 | 4 |
+| 5 | `78 < 80` is `true` | yes | 80 | 5 |
+| 6 | `80 < 80` is `false` | no | 80 | 5 |
+
+</Figure>
+
+When the condition is `false` on the first check, the body never runs [1]. For example, with a balance of 90 at the start, `years` stays 0.
+
+**Source code** is the text of a program, as you write it. To **compile** means to check source code and turn it into a form that the computer can run. An **error** is a problem that stops code from compiling or running. A **compile error** is an error that Java reports before any line of the program runs.
+
+**Common error:** you declare the variable `years` without a first value.
+
+```java
+void main() {
+    int balance = 70;
+    int ratePercent = 3;
+    int years; // ❌ compile error
+    while (balance < 80) {
+        int interest = balance * ratePercent / 100;
+        balance = balance + interest;
+        years = years + 1;
+    }
+    IO.println("Years: " + years);
+}
+```
+
+```text
+Main.java:8: error: variable years might not have been initialized
+        years = years + 1;
+                ^
+Main.java:10: error: variable years might not have been initialized
+    IO.println("Years: " + years);
+                           ^
+2 errors
+error: compilation failed
+```
+
+The message has two errors of the same kind. The first one names line 8, and the `^` mark points to `years` on the right side of `=`. The second one names line 10, where the print line reads `years`. The words "might not have been initialized" mean that `years` may have no value at the moment when Java reads it.
+
+The cause: line 4 gives `years` no value, and Java reports an error when code can read a variable before it gets a value [5]. Give `years` the value 0 on line 4:
+
+```java
+    int years = 0;
+```
+
+Your task: in the worked example, change the goal on line 8 from `80` to `75`. Predict both lines of the output, and then run the file.
+
+## Count the years with for
+
+Sometimes a program must repeat a step a fixed number of times. Lan wants the balance after each of 5 years, and not the number of years until a goal.
+
+A **loop counter** is a variable that counts the passes of a loop. In the `while` example, `years` was a loop counter. The **`for` statement** is a loop that holds three parts in one line: a **start step**, a condition and an **update step** [6]. The start step runs first [7]. Then Java checks the condition, runs the body and runs the update step, again and again, until the condition is `false` [8].
+
+An **increment** adds 1 to a variable. The expression `year++` adds 1 to the value of `year` and stores the sum back in `year` [9]. So `year++` does the same work as `year = year + 1`.
+
+Now we add the five years of interest to the Garden Bank file. Open `Main.java` from [[java-switch]]. Add these lines to the end of `main`, below the line that prints the balance after the fee. Each new line ends with `// NEW`:
+
+```java
+    // 7. Compute // NEW
+    for (int year = 1; year <= 5; year++) { // NEW
+        int interestThisYear = balance * ratePercent / 100; // NEW
+        balance = balance + interestThisYear; // NEW
+        IO.println("Balance after year " + year + ": " + balance); // NEW
+    } // NEW
+```
+
+Run the file with `java Main.java`. The output has five new lines at the end:
+
+```text
+Garden Bank
+Welcome, student.
+Open from 9 to 17.
+Owner: Lan
+Balance: 100
+Balance after the deposit: 150
+Yearly interest: 4
+Withdrawal: 80
+Balance after the withdrawal: 70
+Good saver: false
+Monthly fee: 0
+Balance after the fee: 70
+Balance after year 1: 72
+Balance after year 2: 74
+Balance after year 3: 76
+Balance after year 4: 78
+Balance after year 5: 80
+```
+
+The round brackets after `for` hold three parts, with a `;` between them [6]:
+
+1. `int year = 1` is the start step. The start step declares the loop counter `year` and runs once, before the first check [7].
+2. `year <= 5` is the condition. Like the condition of `while`, the condition must have the type `boolean` [6].
+3. `year++` is the update step. The update step runs after each pass, before the next check [8].
+
+In the first pass, `year` is 1. The body computes the interest of the year, adds it to `balance`, and prints one line. Then `year++` makes `year` 2, and Java checks `2 <= 5`. After the fifth pass, `year++` makes `year` 6. The check `6 <= 5` is `false`, so the loop ends [8].
+
+The body uses `interestThisYear`, and not `interest`, because `main` already declares `interest` in step 3. Java reports a compile error when a new variable has the name of a variable that still exists [11]. The body also reads `balance` and `ratePercent` from the earlier steps, so the five years start from the balance after the fee, 70.
+
+<FlowDiagram
+  title="one for loop, in order"
+  caption="The start step runs only once. After each update, Java goes back to the check."
+  animate={false}
+  steps={[
+    { label: 'start', sub: 'int year = 1' },
+    { label: 'check', sub: 'year <= 5', tone: 'highlight' },
+    { label: 'body', sub: 'add the interest and print' },
+    { label: 'update', sub: 'year++' },
+  ]}
+/>
+
+<Figure title="the for loop, year by year" caption="The balance grows by 2 on each pass, and the check with year 6 ends the loop.">
+
+| `year` at the check | `year <= 5` | `interestThisYear` | `balance` after the pass |
+|---|---|---|---|
+| 1 | `true` | 2 | 72 |
+| 2 | `true` | 2 | 74 |
+| 3 | `true` | 2 | 76 |
+| 4 | `true` | 2 | 78 |
+| 5 | `true` | 2 | 80 |
+| 6 | `false` | no pass | 80 |
+
+</Figure>
+
+**Common error:** you use the loop counter `year` after the loop.
+
+```java
+void main() {
+    int balance = 70;
+    int ratePercent = 3;
+    for (int year = 1; year <= 5; year++) {
+        int interestThisYear = balance * ratePercent / 100;
+        balance = balance + interestThisYear;
+    }
+    IO.println("Balance after year " + year + ": " + balance); // ❌ compile error
+}
+```
+
+```text
+Main.java:8: error: cannot find symbol
+    IO.println("Balance after year " + year + ": " + balance); // ❌ compile error
+                                       ^
+  symbol:   variable year
+  location: class Main
+1 error
+error: compilation failed
+```
+
+The first line names line 8 and the kind of error: Java cannot find a name. The `^` mark points to `year`, and the `symbol:` line says that the unknown name is the variable `year`. The `location:` line says where Java looked for the name.
+
+The cause: a variable that the start step declares exists only inside the `for` statement [4], so line 8, after the loop, cannot use `year`. Move the print line into the body, as in the Garden Bank file:
+
+```java
+    for (int year = 1; year <= 5; year++) {
+        int interestThisYear = balance * ratePercent / 100;
+        balance = balance + interestThisYear;
+        IO.println("Balance after year " + year + ": " + balance);
+    }
+```
+
+Your task: in the Garden Bank file, change the condition `year <= 5` to `year <= 3`. Predict the new lines at the end of the output, and then run the file.
+
+## When Java checks the condition
+
+The condition of a loop decides whether a pass starts. The moment of the check matters when the body changes the value that the condition reads.
+
+Lan sends 30 to her sister each month, for as long as she has money. The program below repeats the payment while the balance is more than 0. What will this program print? Decide before you read on.
+
+```java
+void main() {
+    int balance = 70;
+    int amount = 30;
+    while (balance > 0) { // ❌ compiles, but wrong
+        balance = balance - amount;
+        IO.println("Payment: " + amount + ", balance: " + balance);
+    }
+}
+```
+
+```text
+Payment: 30, balance: 40
+Payment: 30, balance: 10
+Payment: 30, balance: -20
+```
+
+The cause: Java checks `balance > 0` only before each pass, so the third pass starts with a balance of 10 and pays 30 [1].
+
+The third line shows a balance of -20, so Lan pays money that she does not have. The third check is `10 > 0`, which is `true`, so the third pass starts. Inside a block, Java runs the statements in order, from the first one to the last one [10]. So line 5 makes the balance -20, and line 6 still prints, in the same pass. Java checks the condition again only after line 6, and `-20 > 0` is `false` [1].
+
+<Figure title="the checks of the wrong loop" caption="The condition is true at the start of pass 3. The balance goes below 0 inside that pass, and the pass still finishes.">
+
+| Check | `balance` at the check | `balance > 0` | `balance` after the pass |
+|---|---|---|---|
+| 1 | 70 | `true` | 40 |
+| 2 | 40 | `true` | 10 |
+| 3 | 10 | `true` | -20 |
+| 4 | -20 | `false` | no pass |
+
+</Figure>
+
+> **Common mistake:** you may think that a `while` loop stops the moment its condition becomes false. In fact, Java checks the condition only before each pass, so the current pass always finishes.
+
+The check must ask the question that matters before the payment: is there enough money for one more payment? Here is the fixed version:
+
+```java
+void main() {
+    int balance = 70;
+    int amount = 30;
+    while (amount <= balance) {
+        balance = balance - amount;
+        IO.println("Payment: " + amount + ", balance: " + balance);
+    }
+}
+```
+
+```text
+Payment: 30, balance: 40
+Payment: 30, balance: 10
+```
+
+The third check is now `30 <= 10`, which is `false`, so the third pass never starts [1]. The balance stays 10, and it never goes below 0. The condition `amount <= balance` is the same check as the withdrawal check in [[java-conditions-and-if]].
+
+A `for` loop works in the same way. Java checks its condition before each pass, and never in the middle of the body [8].
+
+Your task: in the fixed version, change `amount` on line 3 from 30 to 20. Predict the output, and then run the file.
+
+## Summary
+
+- A `while` loop checks its condition, runs its body when the condition is `true`, and then checks again.
+- When the condition is `false` on the first check, the body of the loop never runs.
+- A loop counter such as `years` counts the passes, so it needs a first value before the loop.
+- A `for` loop puts its start step, its condition and its update step, such as `year++`, in one line.
+- A variable that the start step of a `for` loop declares does not exist after the loop.
+- Java checks the condition of a loop only before each pass, so the current pass always finishes.
+
+## Check yourself
+
+1. (Objective 1) Lan's balance is 100. She wants to add a deposit of 25 again and again, until the balance is at least 150. Which condition goes in the round brackets of `while`, and how many passes does the loop make?
+2. (Objective 3) What does this program print?
+
+   ```java
+   void main() {
+       for (int year = 0; year < 3; year++) {
+           IO.println("Year " + year);
+       }
+       IO.println("Done.");
+   }
+   ```
+
+3. (Objective 4) Minh writes this program, and he expects that the balance never goes below 0. Find the bug, say what the program prints, and write the fixed line.
+
+   ```java
+   void main() {
+       int balance = 100;
+       int amount = 40;
+       while (balance > 0) {
+           balance = balance - amount;
+           IO.println("Balance: " + balance);
+       }
+   }
+   ```
+
+4. (Objective 2) In [[java-arithmetic-and-integer-division]], you saw that a division of two `int` values cuts off the fraction [3]. What does this program print?
+
+   ```java
+   void main() {
+       int balance = 30;
+       int ratePercent = 3;
+       for (int year = 1; year <= 3; year++) {
+           int interestThisYear = balance * ratePercent / 100;
+           balance = balance + interestThisYear;
+           IO.println("Balance after year " + year + ": " + balance);
+       }
+   }
+   ```
+
+5. (Objective 3) What does this program print?
+
+   ```java
+   void main() {
+       int balance = 90;
+       int years = 0;
+       while (balance < 80) {
+           balance = balance + 2;
+           years = years + 1;
+       }
+       IO.println("Years: " + years);
+   }
+   ```
+
+## Answers
+
+1. The condition is `balance < 150`, and the loop makes 2 passes. The passes make the balance 125 and then 150, and the third check, `150 < 150`, is `false` [1].
+2. The program prints four lines:
+
+   ```text
+   Year 0
+   Year 1
+   Year 2
+   Done.
+   ```
+
+   The start step sets `year` to 0, and the check `3 < 3` is `false`, so the last pass has `year` 2 [8]. The line `Done.` runs once, after the loop.
+
+3. The bug is the condition `balance > 0`. Java checks it only before each pass [1], so the third pass starts with 20 and takes 40:
+
+   ```text
+   Balance: 60
+   Balance: 20
+   Balance: -20
+   ```
+
+   Check that the balance covers one more payment before each pass:
+
+   ```java
+       while (amount <= balance) {
+   ```
+
+   With the fix, the program prints `Balance: 60` and `Balance: 20`.
+
+4. The program prints three lines:
+
+   ```text
+   Balance after year 1: 30
+   Balance after year 2: 30
+   Balance after year 3: 30
+   ```
+
+   The interest is `30 * 3 / 100`, that is `90 / 100`, and integer division rounds toward 0 [3]. So the interest is 0 each year, and the balance stays 30.
+
+5. The program prints one line:
+
+   ```text
+   Years: 0
+   ```
+
+   The first check, `90 < 80`, is `false`, so the body never runs [1], and `years` keeps its first value, 0.
+
+## Practice
+
+1. In the Garden Bank file, change the `for` loop so that it runs for 20 years. Print the balance only in the years when the interest of the year is 3 or more.
+
+   Hint: put the print line inside an `if` statement in the body, and compare `interestThisYear` with 3.
+
+2. In the Garden Bank file, replace the `for` loop with a `while` loop that uses the loop counter `year`. The output must stay the same.
+
+   Hint: declare `year` with the value 1 before the loop, and use `year <= 5` as the condition. Add 1 to `year` as the last statement of the body.
+
+3. Write a new program for a basic account with a balance of 20. Each month, the bank takes the monthly fee of a basic account, as in [[java-switch]]. Print the balance after each month, for as long as the balance covers one more fee.
+
+   Hint: give `monthlyFee` its value with a `switch` expression before the loop, and use `monthlyFee <= balance` as the condition of a `while` loop.
+
+Previous: [[java-switch]]
+
+Next: [[java-arrays]]
